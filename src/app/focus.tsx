@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
 
+import { drain } from '@/components/Liquid';
 import { Ring } from '@/components/Ring';
 import { lookOf } from '@/data/derive';
 import { useNow } from '@/data/hooks';
@@ -82,7 +83,7 @@ export default function Focus() {
     const s = endFocus({ markDone: complete });
     Sound.stop();
     if (s) logSessionToCalendar(s).catch(() => {});
-    if (s) { successH(); router.replace({ pathname: '/done', params: { id: s.id } }); } else router.replace('/');
+    if (s) { successH(); drain({ label: `+${s.minutes}m`, sub: complete ? 'Block done' : 'Focus logged', onCovered: () => router.replace({ pathname: '/done', params: { id: s.id } }) }); } else router.replace('/');
   }
   // eslint-disable-next-line react-hooks/refs
   finishRef.current = finish;

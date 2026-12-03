@@ -1,10 +1,12 @@
 import { Redirect, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeOut, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { DeckCard } from '@/components/DeckCard';
+import { launch } from '@/components/Liquid';
+import { Splash } from '@/components/Splash';
 import { TodayStrip } from '@/components/TodayStrip';
 import { KIND, liveOf } from '@/data/derive';
 import { useDeck, useProgress, useToday } from '@/data/hooks';
@@ -90,6 +92,7 @@ export default function Home() {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
   const [offset, setOffset] = useState(0); // 0 = the live card; swipe to look ahead
+  const [intro, setIntro] = useState(() => { const first = !launch.introDone; launch.introDone = true; return first && !useStore.getState().settings.reduceMotion; });
   const [toast, setToast] = useState<string | null>(null);
 
   const live = useMemo(() => liveOf(deck, now), [deck, now]);
@@ -153,6 +156,7 @@ export default function Home() {
   const later = upcoming.slice(offset, offset + 3);
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen scroll gap={18} bottom={<AddBar />}>
       {toast ? (
         <Animated.View entering={FadeIn} exiting={FadeOut} style={{ height: 52, borderRadius: 999, paddingLeft: 6, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c['surface/raised'], borderWidth: 1, borderColor: c['line/subtle'] }}>
@@ -201,5 +205,7 @@ export default function Home() {
         ))}
       </Col>
     </Screen>
+    {intro ? <View style={StyleSheet.absoluteFill}><Splash quick onDone={() => setIntro(false)} /></View> : null}
+    </View>
   );
 }

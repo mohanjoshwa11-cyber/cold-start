@@ -9,6 +9,8 @@ import { useStore } from '@/data/store';
 import { type Token, useTheme } from '@/theme';
 import { Bot, T } from '@/ui';
 
+import { Blob, launch, revealFromLiquid, useClock } from './Liquid';
+
 // [tile token, w, h, centre x, centre y, rotation, alpha, drift dx, dy, drot] on a 402 × 874 frame
 const STREAKS: [Token, number, number, number, number, number, number, number, number, number][] = [
   ['tile/blue/core', 420, 120, 40, 150, -34, 0.95, 26, 18, 4], ['tile/blue/mid', 260, 64, -10, 300, -22, 0.7, 18, -14, -3],
@@ -79,41 +81,54 @@ export function BootRun({ size = 200 }: { size?: number }) {
   );
 }
 
-/** Splash: streaks drift, Boot runs, “cold” un-blurs in cool grey, “start” slides in, Boot stops and winks, the tagline fades in. ~3 s. */
-export function Splash({ onDone }: { onDone: () => void }) {
+/**
+ * Splash, liquid version (~3.2 s): an orange ink blob wells up in the middle with Boot inside,
+ * the wordmark settles under it, then the ink floods the screen and drains away into the app.
+ */
+export function Splash({ onDone, quick }: { onDone: () => void; quick?: boolean }) {
   const { c, dark } = useTheme();
-  const [beat, setBeat] = useState(1);
-  const cold = useSharedValue(0), start = useSharedValue(0), tag = useSharedValue(0), drop = useSharedValue(0);
+  const { width: W, height: H } = useWindowDimensions();
+  const k = quick ? 0.62 : 1; // the every-launch version is shorter
+  const t = useClock() / k;
+  const cold = useSharedValue(0), start = useSharedValue(0), tag = useSharedValue(0);
   useEffect(() => {
-    cold.set(withDelay(400, withTiming(1, { duration: 800, easing: Easing.out(Easing.quad) })));
-    drop.set(withDelay(400, withTiming(1, { duration: 800 })));
-    start.set(withDelay(1300, withSpring(1, { stiffness: 300, damping: 30 })));
-    tag.set(withDelay(2100, withTiming(1, { duration: 500 })));
-    const t1 = setTimeout(() => setBeat(4), 2100);
-    const t2 = setTimeout(onDone, 3500);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [cold, start, tag, drop, onDone]);
-  const coldSt = useAnimatedStyle(() => ({ opacity: cold.value, transform: [{ translateX: -24 * (1 - cold.value) }, { translateY: 12 * (1 - cold.value) }] }));
+    launch.introDone = true;
+    cold.set(withDelay(900 * k, withTiming(1, { duration: 700 * k, easing: Easing.out(Easing.quad) })));
+    start.set(withDelay(1300 * k, withSpring(1, { stiffness: 300, damping: 30 })));
+    tag.set(withDelay(1800 * k, withTiming(1, { duration: 500 * k })));
+    const t1 = setTimeout(() => { revealFromLiquid(); onDone(); }, 3200 * k);
+    return () => clearTimeout(t1);
+  }, [cold, start, tag, onDone, k]);
+  const coldSt = useAnimatedStyle(() => ({ opacity: cold.value, transform: [{ translateY: 10 * (1 - cold.value) }] }));
   const startSt = useAnimatedStyle(() => ({ opacity: start.value, transform: [{ translateX: 28 * (1 - start.value) }] }));
   const tagSt = useAnimatedStyle(() => ({ opacity: tag.value }));
-  const bootSt = useAnimatedStyle(() => ({ transform: [{ translateY: 50 * drop.value }] }));
+
+  // well up with a little overshoot, breathe, then flood the whole screen
+  const R0 = 92;
+  const up = Math.min(1, t / 800);
+  const grow = up < 1 ? R0 * (1 - Math.pow(1 - up, 3)) * (1 + 0.12 * Math.sin(up * Math.PI)) : R0 * (1 + 0.03 * Math.sin((t - 800) / 300));
+  const flood = Math.max(0, Math.min(1, (t - 2600) / 600));
+  const big = Math.hypot(W, H);
+  const R = grow + flood * flood * big;
+  const size = Math.max(240, R * 2.6);
   const coldCol = dark ? c['grad/cold'] : c['text/tertiary'];
   return (
-    <View style={{ flex: 1, backgroundColor: c['bg/base'], alignItems: 'center', justifyContent: 'center' }}>
-      <Streaks />
-      <View style={{ width: 362, height: 520 }}>
-        <View style={{ position: 'absolute', top: 96, left: 52, flexDirection: 'row' }}>
+    <View style={{ flex: 1, backgroundColor: c['bg/base'], alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', top: H / 2 - 150 - size / 2, left: W / 2 - size / 2 }}>
+        <Blob size={size} R={R} t={t * 1.2} color={c['tile/orange/core']} specks={flood > 0 ? 60 : 30}>
+          <View style={{ opacity: Math.min(1, t / 500) * (1 - flood), transform: [{ scale: 0.6 + 0.4 * up }] }}>
+            <Bot pose="hello" size={120} tile />
+          </View>
+        </Blob>
+      </View>
+      <View style={{ position: 'absolute', top: H / 2 + 10, alignItems: 'center', opacity: 1 - flood }}>
+        <View style={{ flexDirection: 'row' }}>
           <Animated.View style={coldSt}><SvgXml xml={logoSvg('cold', coldCol)} width={125.6} height={48} /></Animated.View>
           <Animated.View style={startSt}><SvgXml xml={logoSvg('start', c['text/primary'])} width={132.4} height={48} /></Animated.View>
         </View>
-        <Animated.View style={[{ position: 'absolute', top: 164, width: 362 }, tagSt]}>
+        <Animated.View style={[{ marginTop: 18 }, tagSt]}>
           <T v="Body/L" c="text/secondary" align="center">Start cold. Finish warm.</T>
         </Animated.View>
-        {beat < 4 ? (
-          <Animated.View style={[{ position: 'absolute', left: 81, top: 150 }, bootSt]}><BootRun /></Animated.View>
-        ) : (
-          <View style={{ position: 'absolute', left: 101, top: 232 }}><Bot pose="hello" size={160} /></View>
-        )}
       </View>
     </View>
   );

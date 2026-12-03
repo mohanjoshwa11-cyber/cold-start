@@ -5,6 +5,7 @@ import { ScrollView, type ScrollViewInstance, TextInput, View, useWindowDimensio
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ChoiceSheet, TimeSheet } from '@/components/Sheet';
+import { drain, LiquidLoader } from '@/components/Liquid';
 import { Splash } from '@/components/Splash';
 import { buildStarterDeck, useStore } from '@/data/store';
 import { hm } from '@/data/time';
@@ -60,11 +61,14 @@ function Goal() {
   const set = useStore(st => st.set);
   const { c } = useTheme();
   const [sheet, setSheet] = useState<null | 'wake' | 'wind' | 'days'>(null);
+  const [building, setBuilding] = useState(false);
   const finish = async () => {
     set({ onboarded: true, since: new Date().toISOString() });
     if (s.importCalendar) await importCalendarToday().catch(() => {});
     buildStarterDeck();
-    router.replace('/');
+    useStore.setState({ lastAdded: undefined });
+    setBuilding(true);
+    setTimeout(() => drain({ label: 'Ready', sub: 'Your first deck is set', onCovered: () => router.replace('/') }), 1500);
   };
   const toggleCal = async (v: boolean) => {
     if (v) {
@@ -72,6 +76,7 @@ function Goal() {
       set({ importCalendar: r.granted, integrations: { ...s.integrations, appleCalendar: r.granted } });
     } else set({ importCalendar: false });
   };
+  if (building) return <Screen center><LiquidLoader size={140} label="Building your deck" /></Screen>;
   return (
     <Screen scroll gap={24} bottom={<Button label="Build my deck" full onPress={finish} />}>
       <Col gap={10}>

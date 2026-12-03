@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { drain, FxLayer } from '@/components/Liquid';
 import { useStore } from '@/data/store';
 import { setupNotifications } from '@/services/notify';
 import { startSync } from '@/services/sync';
@@ -36,6 +37,10 @@ export default function RootLayout() {
         useStore.getState().set({ onboarded: true, name: 'Alex Morgan' });
         loadSample();
       }
+      // web preview only: ?fx=1 plays the success drain (used for recordings)
+      if (Platform.OS === 'web' && typeof location !== 'undefined' && location.search.includes('fx=1')) {
+        setTimeout(() => drain({ label: '+50m', sub: 'Block done' }), 4200);
+      }
     }
   }, [ready]);
   if (!ready) return null;
@@ -55,6 +60,7 @@ export default function RootLayout() {
           <Stack.Screen name="done" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="streak" options={{ animation: 'fade', presentation: 'fullScreenModal' }} />
         </Stack>
+        <FxLayer />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
