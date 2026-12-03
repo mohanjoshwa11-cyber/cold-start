@@ -18,6 +18,7 @@ export interface Item {
   doneAt?: string; // ISO
   subtasks: Subtask[];
   priority?: 'high' | 'normal';
+  extId?: string; // calendar event it came from
   createdAt: string;
 }
 
