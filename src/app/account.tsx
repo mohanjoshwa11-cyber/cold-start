@@ -1,9 +1,10 @@
+import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Alert, TextInput } from 'react-native';
 
 import { syncConfigured } from '@/config';
 import { useNow } from '@/data/hooks';
-import { signIn, signOut, signUp, syncNow, useSync } from '@/services/sync';
+import { newShortcutsKey, QUICK_ADD_URL, signIn, signOut, signUp, syncNow, useSync } from '@/services/sync';
 import { useTheme } from '@/theme';
 import { Bot, Button, Col, Divider, ListRow, NavBar, Panel, Row, Screen, T, textStyle } from '@/ui';
 
@@ -24,6 +25,13 @@ export default function Account() {
   const [pass, setPass] = useState('');
   const [mode, setMode] = useState<'in' | 'up'>('up');
   const [working, setWorking] = useState(false);
+  const [key, setKey] = useState<string | null>(null);
+
+  const makeKey = async () => {
+    try { const k = await newShortcutsKey(); setKey(k); await Clipboard.setStringAsync(k); }
+    catch (err) { Alert.alert('Couldn’t make a key', err instanceof Error ? err.message : String(err)); }
+  };
+  const askKey = () => Alert.alert('Make a Shortcuts key?', 'Shortcuts with your old key stop working until you paste the new one.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Make key', onPress: makeKey }]);
 
   const input = [textStyle('Heading/H3'), { color: c['text/primary'], paddingVertical: 8 }];
 
@@ -61,6 +69,21 @@ export default function Account() {
             <Divider />
             <ListRow icon="refresh-cw" title="Sync now" chev h={52} onPress={() => syncNow()} />
           </Panel>
+          <Col gap={8}>
+            <T v="Overline" c="text/tertiary">Siri, Action button and photo text</T>
+            <Panel gap={10}>
+              <T v="Body/M" c="text/secondary">Apple Shortcuts can add tasks for you with this key: say “Hey Siri, add to Cold Start”, press the Action button, or snap a page of notes.</T>
+              {key ? (
+                <>
+                  <T v="Body/S" c="text/primary" selectable>{key}</T>
+                  <T v="Body/S" c="text/tertiary">Copied. Paste it into your Shortcut. It’s shown only once.</T>
+                  <Button label="Copy the web address too" variant="Ghost" size="M" full onPress={() => Clipboard.setStringAsync(QUICK_ADD_URL)} />
+                </>
+              ) : (
+                <Button label="Make Shortcuts key" variant="Secondary" size="M" full onPress={askKey} />
+              )}
+            </Panel>
+          </Col>
           {error ? <T v="Body/S" c="text/secondary">Last try failed: {error}. It retries on its own.</T> : null}
           <Button label="Sign out" variant="Secondary" full onPress={() => Alert.alert('Sign out?', 'Your data stays on this phone. It stops syncing until you sign in again.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => signOut() }])} />
         </>

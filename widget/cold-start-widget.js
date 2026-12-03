@@ -1,7 +1,8 @@
 // Cold Start widget for Scriptable (free on the App Store).
 // Shows what's on now or next, blocks left today, focus time against your goal, and your streak.
 // First run: open it inside Scriptable and sign in with your Cold Start sync account.
-// Then add a Scriptable widget to your Home Screen and pick this script.
+// Then add a Scriptable widget to your Home Screen or Lock Screen and pick this script.
+// Lock Screen: the rectangular size shows now/next, the round one your streak, the inline one the next block.
 // icon-color: orange; icon-glyph: bolt;
 
 const URL_ = 'https://ayyldqjsaotqvpvmsakz.supabase.co';
@@ -85,7 +86,32 @@ async function load() {
   return { live, next, left: open.length, todayMin, goal, streak };
 }
 
+function buildLock(s, family) {
+  const w = new ListWidget();
+  w.url = 'exp://u.expo.dev/927c4e71-b0aa-4f61-9da8-899770d2b22e?runtime-version=exposdk:58.0.0&channel-name=main';
+  w.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000);
+  const it = s && (s.live || s.next);
+  const when = !s ? '' : s.live ? `Now · until ${hm(s.live.start + s.live.duration)}` : s.next ? `Next · ${hm(s.next.start)}` : 'All clear';
+  if (family === 'accessoryInline') {
+    w.addText(!s ? 'Cold Start · sign in' : it ? `${s.live ? 'Now' : hm(it.start)} ${it.title}` : `🔥 ${s.streak} · all clear`);
+    return w;
+  }
+  if (family === 'accessoryCircular') {
+    w.addAccessoryWidgetBackground = true;
+    const f = w.addText('🔥'); f.font = Font.systemFont(12); f.centerAlignText();
+    const n = w.addText(s ? String(s.streak) : '–'); n.font = Font.boldRoundedSystemFont(20); n.centerAlignText();
+    return w;
+  }
+  const a = w.addText(s ? when.toUpperCase() : 'COLD START'); a.font = Font.semiboldSystemFont(10); a.textOpacity = 0.7;
+  const t = w.addText(!s ? 'Open in Scriptable to sign in' : it ? it.title : s.left ? `${s.left} untimed left` : 'Nothing left today');
+  t.font = Font.boldSystemFont(14); t.lineLimit = 1; t.minimumScaleFactor = 0.7;
+  if (s) { const b = w.addText(`🔥 ${s.streak} · ${dur(s.todayMin)} of ${dur(s.goal)}`); b.font = Font.mediumSystemFont(11); b.textOpacity = 0.8; }
+  return w;
+}
+
 function build(s) {
+  const fam = config.widgetFamily || '';
+  if (fam.startsWith('accessory')) return buildLock(s, fam);
   const w = new ListWidget();
   const g = new LinearGradient();
   g.colors = [new Color('#F7A440'), new Color('#F28208'), new Color('#D96A00')];

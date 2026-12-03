@@ -194,6 +194,16 @@ export async function signIn(email: string, password: string) {
   if (error) throw new Error(/invalid/i.test(error.message) ? 'Wrong email or password.' : error.message);
 }
 
+/** Makes a new personal key for Apple Shortcuts (replaces the old one) and returns it. */
+export async function newShortcutsKey(): Promise<string> {
+  if (!supabase) throw new Error('Sync is not set up');
+  const { data, error } = await supabase.rpc('new_inbox_key');
+  if (error) throw error;
+  return data as string;
+}
+
+export const QUICK_ADD_URL = 'https://ayyldqjsaotqvpvmsakz.supabase.co/functions/v1/quick-add';
+
 export async function signOut() {
   await supabase?.auth.signOut();
 }
