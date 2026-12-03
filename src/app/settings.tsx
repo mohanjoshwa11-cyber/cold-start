@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { Children, useState } from 'react';
 import { Alert, Share, View } from 'react-native';
 
 import { ChoiceSheet } from '@/components/Sheet';
@@ -8,19 +8,21 @@ import { useStore } from '@/data/store';
 import { dur } from '@/data/time';
 import type { Appearance } from '@/data/types';
 import { loadSample } from '@/services/sample';
+import { useSync } from '@/services/sync';
 import { Bot, Col, Divider, ListRow, NavBar, Panel, Row, Screen, Segmented, T, Toggle } from '@/ui';
 
-function Group({ title, children }: { title: string; children: React.ReactNode[] }) {
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Col gap={8}>
       <T v="Overline" c="text/tertiary">{title}</T>
-      <Panel pad={[4, 16]} gap={0}>{children.flatMap((ch, i) => (i ? [<Divider key={'d' + i} />, ch] : [ch]))}</Panel>
+      <Panel pad={[4, 16]} gap={0}>{Children.toArray(children).flatMap((ch, i) => (i ? [<Divider key={'d' + i} />, ch] : [ch]))}</Panel>
     </Col>
   );
 }
 
 export default function Settings() {
   const s = useStore(st => st.settings);
+  const syncEmail = useSync(st => st.email);
   const set = useStore(st => st.set);
   const [sheet, setSheet] = useState<null | 'block' | 'break'>(null);
   const modes: Appearance[] = ['system', 'light', 'dark'];
@@ -44,7 +46,7 @@ export default function Settings() {
       Alert.alert('Nothing to import', 'Copy a Cold Start export first (Settings › Export my data on the other phone).');
     }
   };
-  const erase = () => Alert.alert('Erase all data?', 'Cards, sessions, habits, projects and settings are deleted from this phone. This cannot be undone.', [
+  const erase = () => Alert.alert('Erase all data?', syncEmail ? 'Cards, sessions, habits, projects and settings are deleted from this phone and from your synced account. This cannot be undone.' : 'Cards, sessions, habits, projects and settings are deleted from this phone. This cannot be undone.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Erase', style: 'destructive', onPress: () => { useStore.getState().resetAll(); router.replace('/welcome'); } },
   ]);
@@ -76,7 +78,10 @@ export default function Settings() {
         <ListRow key="s" icon="music" title="Focus sound" chev h={52} onPress={() => router.push('/sounds')} />
         <ListRow key="a" icon="circle-play" title="Auto-start next block" right={<Toggle on={s.autoStartNext} onChange={autoStartNext => set({ autoStartNext })} />} h={52} />
       </Group>
-      <Group title="Data · stored on this phone">
+      <Group title="Account">
+        <ListRow key="sy" icon="cloud" title="Sync and backup" sub={syncEmail ? `Signed in as ${syncEmail}` : 'Sign in to back up and use on more devices'} chev h={60} onPress={() => router.push('/account')} />
+      </Group>
+      <Group title="Data">
         <ListRow key="e" icon="download" title="Export my data" sub="Copies a backup and opens Share" chev h={56} onPress={exportData} />
         <ListRow key="i" icon="upload" title="Import from clipboard" sub="Restore a backup" chev h={56} onPress={importData} />
         <ListRow key="s" icon="sparkles" title="Load a sample month" sub="See every screen filled in" chev h={56} onPress={() => Alert.alert('Add sample data?', 'Adds three projects, today’s deck, a month of focus and habits. You can erase it later.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Add', onPress: () => { loadSample(); router.replace('/'); } }])} />

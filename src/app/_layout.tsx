@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useStore } from '@/data/store';
 import { setupNotifications } from '@/services/notify';
+import { startSync } from '@/services/sync';
 import { loadSample } from '@/services/sample';
 import { useTheme } from '@/theme';
 
@@ -29,6 +30,7 @@ export default function RootLayout() {
     if (ready) {
       SplashScreen.hideAsync().catch(() => {});
       if (Platform.OS !== 'web') setupNotifications();
+      startSync();
       // web preview only: ?sample=1 fills the app with the sample month (used for screenshots)
       if (Platform.OS === 'web' && typeof location !== 'undefined' && location.search.includes('sample=1') && !useStore.getState().projects.length) {
         useStore.getState().set({ onboarded: true, name: 'Alex Morgan' });

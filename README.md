@@ -2,7 +2,7 @@
 
 A focus-first productivity app for iPhone: a daily deck of tasks, events and habits, focus sessions with ambient sound, breaks, streaks, rewards, projects with their own bots, reminders, and day, week and month reports.
 
-Built with Expo SDK 58 (React Native). Everything is stored on the phone. There is no account and no server.
+Built with Expo SDK 58 (React Native). Data lives on the phone and, once you sign in under Settings › Sync and backup, syncs through Supabase.
 
 ## Run it on your iPhone (free, no Apple subscription)
 
@@ -25,7 +25,7 @@ When the run finishes (about 3 minutes), its summary page shows a QR code.
 
 ### What works in Expo Go
 
-Everything in the app works, including local reminders and notifications, calendar import, ambient sounds, voice nudges and haptics. Home screen widgets, Live Activities, Siri and iCloud need a paid Apple Developer account and a standalone build, so they are not included.
+Everything in the app works, including local reminders and notifications, calendar import, ambient sounds, voice nudges and haptics. Native Home Screen widgets, Live Activities and Siri need a paid Apple Developer account and a standalone build, so they are not included.
 
 ## Develop
 
@@ -44,4 +44,5 @@ npx tsc --noEmit && npx eslint src
 - `src/art`: bot, dot-digit, badge and logo generators
 - `src/data`: store (zustand, saved on the device), derived stats, hooks
 - `src/services`: notifications, calendar, sound, quick-add parsing, sample data
+- `supabase/`: database migration (one `records` table with row level security) and the `signup` edge function
 - `.github/workflows/publish.yml`: publishes to Expo Go with EAS Update
