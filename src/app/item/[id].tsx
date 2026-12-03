@@ -37,7 +37,7 @@ export default function ItemDetail() {
     <Screen scroll gap={18} bottom={it.done ? <Button label="Mark as not done" variant="Secondary" full onPress={() => toggleItem(it.id)} /> : <Button label="Start focus" icon="play" full onPress={start} />}>
       <NavBar right={<IconBtn icon="more" onPress={() => setSheet('more')} />} />
       <Tile fam={look.fam} radius={36} style={[{ height: 200, alignItems: 'center', justifyContent: 'center' }, shadow(dark, dark ? 0.45 : 0.12, 12, 28)]}>
-        <Bot pose={look.pose} shape={look.shape} size={160} tile />
+        <Bot pose={look.pose} shape={look.shape} trait={look.trait} size={160} tile />
       </Tile>
       <Col gap={8}>
         <T v="Overline" c="accent/text">{over}</T>

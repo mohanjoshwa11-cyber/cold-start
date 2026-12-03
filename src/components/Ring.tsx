@@ -16,7 +16,7 @@ export function Ring({ size, progress, inner = 0.94, animate, duration = 1200, d
   const L = 2 * Math.PI * r;
   const p = useSharedValue(animate ? 0 : progress);
   useEffect(() => {
-    p.value = animate ? withDelay(delay, withTiming(progress, { duration, easing: Easing.out(Easing.cubic) })) : withTiming(progress, { duration: 300 });
+    p.set(animate ? withDelay(delay, withTiming(progress, { duration, easing: Easing.out(Easing.cubic) })) : withTiming(progress, { duration: 300 }));
   }, [progress, animate, duration, delay, p]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: L * (1 - Math.max(0, Math.min(1, p.value))) }));
   return (

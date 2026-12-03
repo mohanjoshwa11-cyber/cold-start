@@ -6,7 +6,7 @@ import { dayKey, nowMinutes } from './time';
 
 /** Re-render every `ms` (for clocks and the live card). */
 export function useNow(ms = 30000) {
-  const [t, setT] = useState(Date.now());
+  const [t, setT] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setT(Date.now()), ms); return () => clearInterval(id); }, [ms]);
   return t;
 }

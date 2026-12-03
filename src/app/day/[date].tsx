@@ -47,7 +47,7 @@ export default function DayLog() {
   for (const s of ss) logs.push({ t: mins(s.start), title: s.title, meta: `Focus · ${dur(s.minutes)}${s.sound && s.sound !== 'off' ? '' : ''}`, st: 'done' });
   for (const b of breaks) logs.push({ t: mins(b.start), title: 'Break', meta: `Break · ${dur(b.minutes)}`, st: 'gap' });
   for (const b of deck) {
-    if (ss.some(s => s.itemId === b.id)) continue;
+    if (ss.some(s => s.itemId === b.id) || (focus && day === today && focus.itemId === b.id)) continue;
     const isNow = day === today && b.start! <= now && end(b) > now && !b.done;
     logs.push({ t: b.start!, title: b.title, meta: `${KIND[b.kind]} · ${dur(b.duration)}${b.done ? '' : isNow ? ' · in progress' : day < today || end(b) <= now ? ' · skipped' : ' · planned'}`, st: b.done ? 'done' : isNow ? 'now' : 'todo' });
   }

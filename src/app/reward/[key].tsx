@@ -19,7 +19,7 @@ export default function RewardDetail() {
   const [back, setBack] = useState(false);
   const front = useAnimatedStyle(() => ({ transform: [{ perspective: 800 }, { rotateY: `${flip.value * 180}deg` }], opacity: flip.value < 0.5 ? 1 : 0 }));
   const rear = useAnimatedStyle(() => ({ transform: [{ perspective: 800 }, { rotateY: `${flip.value * 180 - 180}deg` }], opacity: flip.value >= 0.5 ? 1 : 0, position: 'absolute' }));
-  const toggle = () => { selectH(); setBack(!back); flip.value = withTiming(back ? 0 : 1, { duration: 500 }); };
+  const toggle = () => { selectH(); setBack(!back); flip.set(withTiming(back ? 0 : 1, { duration: 500 })); };
   return (
     <Screen center gap={16} bottom={<Button label="Share badge" full onPress={() => Share.share({ message: b.earned ? `I earned the ${b.label} badge on Cold Start.` : `Working toward the ${b.label} badge on Cold Start.` })} />}>
       <View style={{ alignSelf: 'stretch' }}><NavBar right={<IconBtn icon="share" onPress={() => Share.share({ message: `${b.label} · Cold Start` })} />} /></View>

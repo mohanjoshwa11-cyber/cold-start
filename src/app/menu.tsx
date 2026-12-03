@@ -24,10 +24,10 @@ export default function Menu() {
   const { streak } = useProgress();
   const { today } = useToday();
   const y = useSharedValue(-700), o = useSharedValue(0);
-  useEffect(() => { y.value = withSpring(0, { stiffness: 300, damping: 30 }); o.value = withTiming(1, { duration: 300 }); }, [y, o]);
+  useEffect(() => { y.set(withSpring(0, { stiffness: 300, damping: 30 })); o.set(withTiming(1, { duration: 300 })); }, [y, o]);
   const close = (then?: Href) => {
-    o.value = withTiming(0, { duration: 250 });
-    y.value = withTiming(-700, { duration: 280 }, () => runOnJS(finish)(then));
+    o.set(withTiming(0, { duration: 250 }));
+    y.set(withTiming(-700, { duration: 280 }, () => runOnJS(finish)(then)));
   };
   const finish = (then?: Href) => { router.back(); if (then) setTimeout(() => router.push(then), 10); };
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));

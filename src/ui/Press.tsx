@@ -12,8 +12,8 @@ export function Press({ style, scaleTo = 0.97, haptic = true, onPress, children,
   return (
     <AP
       {...rest}
-      onPressIn={e => { s.value = withTiming(scaleTo, { duration: 100 }); rest.onPressIn?.(e); }}
-      onPressOut={e => { s.value = withSpring(1, { mass: 1, stiffness: 300, damping: 30 }); rest.onPressOut?.(e); }}
+      onPressIn={e => { s.set(withTiming(scaleTo, { duration: 100 })); rest.onPressIn?.(e); }}
+      onPressOut={e => { s.set(withSpring(1, { mass: 1, stiffness: 300, damping: 30 })); rest.onPressOut?.(e); }}
       onPress={e => { if (haptic) tapH(); onPress?.(e); }}
       style={[style as ViewStyle, st]}>
       {children}

@@ -89,7 +89,7 @@ function eyes(kind, [cx, cy, gap, h], o = {}) {
 }
 // one bot as SVG. o: { color (hex), expr, squash, tilt (deg), size, shadow }
 export function bot(key, o = {}) {
-  const B = CAST[key] || CAST.boot, S = SHAPES[B.shape], T = TRAITS[B.trait];
+  const B = CAST[key] || CAST.boot, S = SHAPES[B.shape], T = TRAITS[o.trait || B.trait] || TRAITS[B.trait];
   const c = o.color || (B.color === 'theme' ? COL.ink : COL[B.color]);
   const size = o.size || 160, sq = o.squash || 0; // squash > 0 flattens, < 0 stretches
   const sx = 1 + sq * 0.5, sy = 1 - sq;

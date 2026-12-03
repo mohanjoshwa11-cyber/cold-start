@@ -1,0 +1,95 @@
+name: Publish to Expo Go
+
+on:
+  push:
+    branches: [main, app/expo-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Check for the Expo token
+        id: token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Not published yet"
+              echo "Add a repository secret named **EXPO_TOKEN** (Settings → Secrets and variables → Actions),"
+              echo "then re-run this workflow. See the README for how to create the token."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        if: steps.token.outputs.ok == 'true'
+        run: npm ci
+
+      - name: Link the Expo project (first run only)
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          if ! node -e "process.exit(require('./app.json').expo.extra?.eas?.projectId ? 0 : 1)"; then
+            npx -y eas-cli@latest init --non-interactive --force
+          fi
+
+      - name: Configure updates
+        id: cfg
+        if: steps.token.outputs.ok == 'true'
+        run: node scripts/configure-updates.mjs
+
+      - name: Save project link back to the repo
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          if ! git diff --quiet app.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Link Expo project for updates [skip ci]" app.json
+            git push
+          fi
+
+      - name: Publish update
+        if: steps.token.outputs.ok == 'true'
+        env:
+          MSG: ${{ github.event.head_commit.message || 'Manual publish' }}
+        run: >
+          npx -y eas-cli@latest update
+          --channel main
+          --platform ios
+          --environment production
+          --message "$(echo "$MSG" | head -1)"
+          --non-interactive
+
+      - name: Show the Expo Go link
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          ID="${{ steps.cfg.outputs.project_id }}"
+          QR="https://qr.expo.dev/eas-update?projectId=$ID&runtimeVersion=exposdk:58.0.0&channel=main"
+          LINK="exp://u.expo.dev/$ID?runtime-version=exposdk:58.0.0&channel-name=main"
+          {
+            echo "## Open Cold Start in Expo Go"
+            echo "Scan with the iPhone Camera app:"
+            echo ""
+            echo "![QR code]($QR)"
+            echo ""
+            echo "Or open this link on the phone: \`$LINK\`"
+          } >> "$GITHUB_STEP_SUMMARY"

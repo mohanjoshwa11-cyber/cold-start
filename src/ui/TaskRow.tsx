@@ -18,8 +18,8 @@ export function TaskRow({ title, meta, done, onToggle, onPress }: { title: strin
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     if (done) {
-      s.value = withSequence(withTiming(28 / 24, { duration: 160, easing: Easing.out(Easing.back(2)) }), withSpring(1, { stiffness: 300, damping: 30 }));
-      lime.value = withSequence(withTiming(1, { duration: 160 }), withTiming(0, { duration: 240 }));
+      s.set(withSequence(withTiming(28 / 24, { duration: 160, easing: Easing.out(Easing.back(2)) }), withSpring(1, { stiffness: 300, damping: 30 })));
+      lime.set(withSequence(withTiming(1, { duration: 160 }), withTiming(0, { duration: 240 })));
     }
   }, [done, s, lime]);
   const box = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, RadialGradient, Stop, SvgXml } from 'react-native-svg';
 
 import { bot, COL } from '@/art/bots';
@@ -22,7 +22,7 @@ function Streak({ s, i, sx, sy }: { s: (typeof STREAKS)[number]; i: number; sx: 
   const [tok, w, h, cx, cy, rot, a, dx, dy, dr] = s;
   const p = useSharedValue(0);
   useEffect(() => {
-    if (!reduce) p.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.quad) }), -1, true);
+    if (!reduce) p.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.quad) }), -1, true));
   }, [p, reduce]);
   const st = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * dx }, { translateY: p.value * dy }, { rotate: `${rot + p.value * dr}deg` }], opacity: 1 - p.value * 0.18 }));
   const W = w * 1.5, H = h * 2.2; // room for the soft falloff that stands in for the blur
@@ -85,10 +85,10 @@ export function Splash({ onDone }: { onDone: () => void }) {
   const [beat, setBeat] = useState(1);
   const cold = useSharedValue(0), start = useSharedValue(0), tag = useSharedValue(0), drop = useSharedValue(0);
   useEffect(() => {
-    cold.value = withDelay(400, withTiming(1, { duration: 800, easing: Easing.out(Easing.quad) }));
-    drop.value = withDelay(400, withTiming(1, { duration: 800 }));
-    start.value = withDelay(1300, withSpring(1, { stiffness: 300, damping: 30 }));
-    tag.value = withDelay(2100, withTiming(1, { duration: 500 }));
+    cold.set(withDelay(400, withTiming(1, { duration: 800, easing: Easing.out(Easing.quad) })));
+    drop.set(withDelay(400, withTiming(1, { duration: 800 })));
+    start.set(withDelay(1300, withSpring(1, { stiffness: 300, damping: 30 })));
+    tag.set(withDelay(2100, withTiming(1, { duration: 500 })));
     const t1 = setTimeout(() => setBeat(4), 2100);
     const t2 = setTimeout(onDone, 3500);
     return () => { clearTimeout(t1); clearTimeout(t2); };

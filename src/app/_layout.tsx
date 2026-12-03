@@ -3,10 +3,12 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useStore } from '@/data/store';
 import { setupNotifications } from '@/services/notify';
+import { loadSample } from '@/services/sample';
 import { useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -26,7 +28,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) {
       SplashScreen.hideAsync().catch(() => {});
-      setupNotifications();
+      if (Platform.OS !== 'web') setupNotifications();
+      // web preview only: ?sample=1 fills the app with the sample month (used for screenshots)
+      if (Platform.OS === 'web' && typeof location !== 'undefined' && location.search.includes('sample=1') && !useStore.getState().projects.length) {
+        useStore.getState().set({ onboarded: true, name: 'Alex Morgan' });
+        loadSample();
+      }
     }
   }, [ready]);
   if (!ready) return null;

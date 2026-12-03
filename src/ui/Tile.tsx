@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient as SvgLinear, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { TILE_AT, type TileFam, useTheme } from '@/theme';
 
@@ -64,7 +64,6 @@ export function WarmFill({ radius = 999, angle = 45 }: { radius?: number; angle?
   );
 }
 
-import { LinearGradient as SvgLinear } from 'react-native-svg';
 function LinearGrad({ id, a, from, to }: { id: string; a: number; from: string; to: string }) {
   const x = Math.cos(a) / 2, y = Math.sin(a) / 2;
   return (

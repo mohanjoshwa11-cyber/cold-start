@@ -26,10 +26,11 @@ export function Confetti({ top = 200 }: { top?: number }) {
   const reduce = useStore(s => s.settings.reduceMotion);
   const p = useSharedValue(0);
   const bits = useMemo(() => {
-    let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const seed = { s: 7 };
+    const R = () => (seed.s = (seed.s * 16807) % 2147483647) / 2147483647;
     return Array.from({ length: 60 }, (_, i) => { const a = R() * Math.PI * 2, d = 90 + R() * 150; return { c: c[COLS[i % COLS.length]], w: i % 3 === 0 ? 6 : 10, h: i % 3 === 0 ? 6 : 4, dx: Math.cos(a) * d, dy: Math.sin(a) * d * 0.8, r: R() * 180, fall: 120 + R() * 120 }; });
   }, [c]);
-  useEffect(() => { if (!reduce) p.value = withDelay(150, withSequence(withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) }), withTiming(2, { duration: 1600, easing: Easing.in(Easing.quad) }))); }, [p, reduce]);
+  useEffect(() => { if (!reduce) p.set(withDelay(150, withSequence(withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) }), withTiming(2, { duration: 1600, easing: Easing.in(Easing.quad) })))); }, [p, reduce]);
   if (reduce) return null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>

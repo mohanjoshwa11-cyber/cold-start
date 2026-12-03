@@ -2,13 +2,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { deckOf, end, KIND, lookOf } from '@/data/derive';
+import { deckOf, end, KIND, lookOf, weekDays } from '@/data/derive';
 import { useDeck, useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { addDays, dur, fromKey, hm, MON_SHORT, WEEKDAYS } from '@/data/time';
 import { shadow, useTheme } from '@/theme';
 import { Col, Icon, IconBtn, LiveDot, NavBar, Press, Row, Segmented, T, TileBg, Screen } from '@/ui';
-import { weekDays } from '@/data/derive';
 
 function TimelineList() {
   const { c, dark } = useTheme();

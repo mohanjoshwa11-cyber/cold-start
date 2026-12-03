@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Confetti } from '@/components/Confetti';
 import { Ring } from '@/components/Ring';
 import { focusMin, liveOf } from '@/data/derive';
-import { useDeck, useProgress, useToday } from '@/data/hooks';
+import { useDeck, useNow, useProgress, useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { durShort, hm } from '@/data/time';
 import { useTheme } from '@/theme';
@@ -47,6 +47,11 @@ export default function Done() {
     useStore.getState().startFocus({ itemId: next.item.id });
     router.replace('/focus');
   };
+  const auto = useStore(st => st.settings.autoStartNext);
+  const [t0] = useState(() => Date.now());
+  const t = useNow(250);
+  const count = auto && next ? Math.max(0, 5 - Math.floor((t - t0) / 1000)) : null;
+  useEffect(() => { if (count === 0) startNext(); }, [count]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Screen center gap={18} bottom={unclaimed ? <Button label="You unlocked a streak badge" full onPress={() => router.replace('/streak')} /> : <Button label="Back to my deck" variant="Secondary" full onPress={() => router.replace('/')} />}>
@@ -67,7 +72,7 @@ export default function Done() {
           <Panel>
             <Row gap={12}>
               <Col gap={2} style={{ flex: 1 }}>
-                <T v="Overline" c="text/tertiary">Up next · {hm(next.item.start!)}</T>
+                <T v="Overline" c="text/tertiary">{count != null && count > 0 ? `Starting in ${count}` : `Up next · ${hm(next.item.start!)}`}</T>
                 <T v="Title/M" numberOfLines={1}>{next.item.title}</T>
               </Col>
               <IconBtn icon="play" st="accent" onPress={startNext} />

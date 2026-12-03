@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Share, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { byHour, dayStory, deckOf, focusIn, focusMin, heatLevel, mondayOffset, monthDays, projectFam, projectHours, sessionsOn, weekDays } from '@/data/derive';
 import { useProgress, useToday } from '@/data/hooks';
@@ -13,7 +13,7 @@ import { Bar, Bot, Col, Divider, Dots, Icon, IconBtn, ListRow, NavBar, Panel, Pi
 
 const W = 322; // chart width inside a panel on a 402-pt phone; charts scale with viewBox
 
-function AreaChart({ vals, from = 8, to = 21 }: { vals: number[]; from?: number; to?: number }) {
+function AreaChart({ vals, from, to }: { vals: number[]; from: number; to: number }) {
   const { c } = useTheme();
   const v = vals.slice(from, to + 1);
   const max = Math.max(30, ...v);
@@ -49,6 +49,8 @@ function DayReport({ day }: { day: string }) {
   const min = focusMin(sessions, day);
   const hrs = byHour(sessions, day);
   const peak = hrs.indexOf(Math.max(...hrs));
+  const active = hrs.map((v, i) => (v > 0 ? i : -1)).filter(i => i >= 0);
+  const from = Math.min(8, active[0] ?? 8), to = Math.max(21, (active[active.length - 1] ?? 21) + 1);
   const st = dayStory(sessions, day, goal);
   const ss = sessionsOn(sessions, day).sort((a, b) => a.start.localeCompare(b.start));
   return (
@@ -67,8 +69,8 @@ function DayReport({ day }: { day: string }) {
           <T v="Label/M" c="text/secondary">Focus by hour</T>
           {hrs[peak] > 0 ? <Pill label={`Peak ${hm(peak * 60)}–${hm(peak * 60 + 60)}`} on h={24} /> : null}
         </Row>
-        <AreaChart vals={hrs} />
-        <Row between>{['8 AM', '12 PM', '4 PM', '9 PM'].map(x => <T key={x} v="Body/S" c="text/tertiary">{x}</T>)}</Row>
+        <AreaChart vals={hrs} from={from} to={to} />
+        <Row between>{[from, Math.round(from + (to - from) / 3), Math.round(from + (2 * (to - from)) / 3), to].map(x => <T key={x} v="Body/S" c="text/tertiary">{hm(x * 60, { ampm: true })}</T>)}</Row>
       </Panel>
       <Panel pad={16}>
         <Row gap={12}>
@@ -96,7 +98,7 @@ function DotHero({ min, sub, change }: { min: number; sub: string; change?: numb
       </Row>
       <Row gap={8}>
         <T v="Body/M" c="text/secondary">{sub}</T>
-        {change != null && isFinite(change) ? <Pill label={`${change >= 0 ? '+' : ''}${Math.round(change)}%`} on h={24} icon="trending-up" /> : null}
+        {change != null && isFinite(change) ? <Pill label={`${change >= 0 ? '+' : ''}${Math.round(change)}%`} on h={24} icon={change >= 0 ? 'trending-up' : 'trending-down'} /> : null}
       </Row>
     </Col>
   );
@@ -141,7 +143,7 @@ function WeekReport({ day }: { day: string }) {
           <T v="Label/M" c="text/secondary">Top projects</T>
           {top.slice(0, 4).map(({ p, min }) => (
             <Row key={p.id} gap={12}>
-              <Bot shape={p.bot.shape} color={p.bot.color} size={40} float={false} />
+              <Bot shape={p.bot.shape} color={p.bot.color} trait={p.bot.trait} size={40} float={false} />
               <Col gap={8} style={{ flex: 1 }}>
                 <Row between><T v="Label/M">{p.name}</T><T v="Numeric/S" c="text/secondary">{durShort(min)}</T></Row>
                 <Bar frac={min / top[0].min} fam={projectFam(p)} />
@@ -160,14 +162,12 @@ function WeekReport({ day }: { day: string }) {
 
 function Donut({ parts }: { parts: { frac: number; color: string }[] }) {
   const S = 132, sw = 22, r = (S - sw) / 2, L = 2 * Math.PI * r;
-  let acc = 0;
+  const starts = parts.map((_, i) => parts.slice(0, i).reduce((a, x) => a + x.frac, 0));
   return (
     <Svg width={S} height={S}>
-      {parts.map((p, i) => {
-        const el = <Circle key={i} cx={S / 2} cy={S / 2} r={r} stroke={p.color} strokeWidth={sw} fill="none" strokeDasharray={`${Math.max(0, p.frac * L - 3)} ${L}`} strokeDashoffset={-acc * L} transform={`rotate(-90 ${S / 2} ${S / 2})`} />;
-        acc += p.frac;
-        return el;
-      })}
+      {parts.map((p, i) => (
+        <Circle key={i} cx={S / 2} cy={S / 2} r={r} stroke={p.color} strokeWidth={sw} fill="none" strokeDasharray={`${Math.max(0, p.frac * L - 3)} ${L}`} strokeDashoffset={-starts[i] * L} transform={`rotate(-90 ${S / 2} ${S / 2})`} />
+      ))}
     </Svg>
   );
 }

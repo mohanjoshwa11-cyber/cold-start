@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import * as Speech from 'expo-speech';
+
 import { addDays, dayKey, nowMinutes, uid } from './time';
 import type { ActiveFocus, Habit, Item, Project, Reminder, Session, Settings } from './types';
 
@@ -107,6 +109,8 @@ export const useStore = create<State>()(
       startFocus: ({ itemId, title, minutes }) => {
         const it = itemId ? get().items.find(i => i.id === itemId) : undefined;
         const now = Date.now();
+        const v = get().settings.voice;
+        if (v.on) Speech.speak(`Time to start ${it?.title || title || 'your next block'}`, { rate: v.style === 'brisk' ? 1.1 : v.style === 'whisper' ? 0.85 : 0.95, pitch: v.style === 'whisper' ? 0.9 : 1, volume: v.style === 'whisper' ? 0.5 : 1 });
         set({
           focus: {
             itemId,

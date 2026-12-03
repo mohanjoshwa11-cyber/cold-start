@@ -25,8 +25,8 @@ export default function QuickAdd() {
   const input = useRef<TextInputInstance>(null);
 
   const y = useSharedValue(600), o = useSharedValue(0);
-  useEffect(() => { y.value = withSpring(0, { stiffness: 300, damping: 30 }); o.value = withTiming(1, { duration: 250 }); const t = setTimeout(() => input.current?.focus(), 150); return () => clearTimeout(t); }, [y, o]);
-  const close = () => { o.value = withTiming(0, { duration: 200 }); y.value = withTiming(600, { duration: 240 }, () => runOnJS(router.back)()); };
+  useEffect(() => { y.set(withSpring(0, { stiffness: 300, damping: 30 })); o.set(withTiming(1, { duration: 250 })); const t = setTimeout(() => input.current?.focus(), 150); return () => clearTimeout(t); }, [y, o]);
+  const close = () => { o.set(withTiming(0, { duration: 200 })); y.set(withTiming(600, { duration: 240 }, () => runOnJS(router.back)())); };
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   const scrim = useAnimatedStyle(() => ({ opacity: o.value }));
 

@@ -4,6 +4,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { useNow } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { pad } from '@/data/time';
 import { type Token, useTheme } from '@/theme';
@@ -17,7 +18,7 @@ function Liquid() {
   const { width, height } = useWindowDimensions();
   const reduce = useStore(s => s.settings.reduceMotion);
   const p = useSharedValue(0);
-  useEffect(() => { if (!reduce) p.value = withRepeat(withTiming(3, { duration: 4800 * 3, easing: Easing.inOut(Easing.sin) }), -1, true); }, [p, reduce]);
+  useEffect(() => { if (!reduce) p.set(withRepeat(withTiming(3, { duration: 4800 * 3, easing: Easing.inOut(Easing.sin) }), -1, true)); }, [p, reduce]);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {BLOBS.map(([tok, d, x, y], i) => <Blob key={i} color={c[tok]} a={dark ? 0.27 : 0.3} d={d} x={x * width} y={y * height} i={i} p={p} />)}
@@ -52,7 +53,7 @@ function Orb({ label }: { label: string }) {
   const s = useSharedValue(0);
   const [phase, setPhase] = useState<'in' | 'out'>('in');
   useEffect(() => {
-    if (!reduce) s.value = withRepeat(withSequence(withTiming(1, { duration: 4000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 6000, easing: Easing.inOut(Easing.sin) })), -1);
+    if (!reduce) s.set(withRepeat(withSequence(withTiming(1, { duration: 4000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 6000, easing: Easing.inOut(Easing.sin) })), -1));
     let inn = true;
     const loop = () => { inn = !inn; setPhase(inn ? 'in' : 'out'); t = setTimeout(loop, inn ? 4000 : 6000); };
     let t = setTimeout(loop, 4000);
@@ -83,10 +84,9 @@ function Orb({ label }: { label: string }) {
 export default function Break() {
   const { c } = useTheme();
   const len = useStore(s => s.settings.breakLength);
-  const [start] = useState(Date.now());
-  const [, tick] = useState(0);
-  useEffect(() => { const id = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(id); }, []);
-  const left = Math.max(0, len * 60 - Math.round((Date.now() - start) / 1000));
+  const [start] = useState(() => Date.now());
+  const t = useNow(1000);
+  const left = Math.max(0, len * 60 - Math.round((t - start) / 1000));
   useEffect(() => { if (left === 0) successH(); }, [left]);
   const back = () => {
     useStore.getState().logBreak(Math.round((Date.now() - start) / 60000));

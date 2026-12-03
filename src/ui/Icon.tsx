@@ -15,7 +15,7 @@ const MAP: Record<string, L.LucideIcon> = {
   smartphone: L.Smartphone, 'message-circle': L.MessageCircle, bot: L.Bot, 'app-window': L.AppWindow, vibrate: L.Vibrate,
   sparkles: L.Sparkles, timer: L.Timer, 'shield-check': L.ShieldCheck, 'circle-play': L.CirclePlay, download: L.Download,
   'trash-2': L.Trash2, trophy: L.Trophy, sunrise: L.Sunrise, sparkle: L.Sparkle, palette: L.Palette, star: L.Star,
-  'trending-up': L.TrendingUp, lock: L.Lock, mail: L.Mail, search: L.Search, upload: L.Upload, pencil: L.Pencil, clock: L.Clock,
+  'trending-up': L.TrendingUp, 'trending-down': L.TrendingDown, lock: L.Lock, mail: L.Mail, search: L.Search, upload: L.Upload, pencil: L.Pencil, clock: L.Clock,
   inbox: L.Inbox, globe: L.Globe, cloud: L.Cloud, 'refresh-cw': L.RefreshCw, undo: L.Undo2, 'calendar-plus': L.CalendarPlus,
 };
 export const ICON_NAMES = Object.keys(MAP);

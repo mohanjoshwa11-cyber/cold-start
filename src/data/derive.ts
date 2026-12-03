@@ -13,9 +13,9 @@ const KIND_POSE: Record<Kind, string> = { focus: 'focus', task: 'mail', meeting:
 const KIND_FAM: Record<Kind, TileFam> = { focus: 'orange', task: 'blue', meeting: 'pink', habit: 'green', reminder: 'orange', break: 'blue' };
 
 /** How an item looks: its project's bot (shape + colour), or a pose and tile for its kind. */
-export function lookOf(it: Item, projects: Project[]): { fam: TileFam; pose?: string; shape?: BotShape; color?: string } {
+export function lookOf(it: Item, projects: Project[]): { fam: TileFam; pose?: string; shape?: BotShape; color?: string; trait?: string } {
   const p = it.projectId ? projects.find(x => x.id === it.projectId) : undefined;
-  if (p) return { fam: projectFam(p), shape: p.bot.shape, color: p.bot.color };
+  if (p) return { fam: projectFam(p), shape: p.bot.shape, color: p.bot.color, trait: p.bot.trait };
   return { fam: KIND_FAM[it.kind], pose: KIND_POSE[it.kind] };
 }
 

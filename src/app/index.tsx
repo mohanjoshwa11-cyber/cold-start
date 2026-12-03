@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeOut, runOnJS, useAnimatedStyle, useSharedValue, w
 
 import { DeckCard } from '@/components/DeckCard';
 import { TodayStrip } from '@/components/TodayStrip';
-import { end, KIND, liveOf } from '@/data/derive';
+import { KIND, liveOf } from '@/data/derive';
 import { useDeck, useProgress, useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { dur, hm, longDay } from '@/data/time';
@@ -101,11 +101,15 @@ export default function Home() {
     if (!lastAdded) return;
     const it = items.find(i => i.id === lastAdded);
     if (!it) return;
-    setToast(`Added · ${it.title}${it.start != null ? ` at ${hm(it.start, { ampm: true })}` : ''}`);
-    useStore.setState({ lastAdded: undefined });
-    const id = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(id);
+    const msg = `Added · ${it.title}${it.start != null ? ` at ${hm(it.start, { ampm: true })}` : ''}`;
+    const show = setTimeout(() => { setToast(msg); useStore.setState({ lastAdded: undefined }); }, 0);
+    return () => clearTimeout(show);
   }, [lastAdded, items]);
+  useEffect(() => {
+    if (!toast) return;
+    const hide = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(hide);
+  }, [toast]);
 
   const x = useSharedValue(0);
   const go = (dir: number) => {
@@ -114,17 +118,17 @@ export default function Home() {
   };
   const pan = Gesture.Pan()
     .activeOffsetX([-12, 12])
-    .onUpdate(e => { x.value = e.translationX; })
+    .onUpdate(e => { x.set(e.translationX); })
     .onEnd(e => {
       const dir = e.translationX < -80 ? 1 : e.translationX > 80 ? -1 : 0;
       if (dir) {
-        x.value = withTiming(dir > 0 ? -width : width, { duration: 220 }, () => {
+        x.set(withTiming(dir > 0 ? -width : width, { duration: 220 }, () => {
           runOnJS(go)(dir);
           runOnJS(tapH)();
-          x.value = dir > 0 ? width * 0.4 : -width * 0.4;
-          x.value = withSpring(0, { stiffness: 300, damping: 30 });
-        });
-      } else x.value = withSpring(0, { stiffness: 300, damping: 30 });
+          x.set(dir > 0 ? width * 0.4 : -width * 0.4);
+          x.set(withSpring(0, { stiffness: 300, damping: 30 }));
+        }));
+      } else x.set(withSpring(0, { stiffness: 300, damping: 30 }));
     });
   const cardSt = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { rotate: `${x.value / 40}deg` }] }));
 

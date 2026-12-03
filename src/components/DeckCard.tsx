@@ -22,7 +22,7 @@ export function DeckCard({ item, state, projects, now, elapsed }: { item: Item; 
       {live ? <TileBg fam={look.fam} radius={32} /> : null}
       {live ? (
         <View style={{ height: 132, alignItems: 'center', justifyContent: 'center' }}>
-          <Bot pose={look.pose} shape={look.shape} size={120} tile />
+          <Bot pose={look.pose} shape={look.shape} trait={look.trait} size={120} tile />
         </View>
       ) : null}
       <Row between>

@@ -141,7 +141,7 @@ export function Ticks({ n, done, h = 20, tw = 4, tile, gap }: { n: number; done:
 export function LiveDot({ size = 8 }: { size?: number }) {
   const { c } = useTheme();
   const p = useSharedValue(0);
-  useEffect(() => { p.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1); }, [p]);
+  useEffect(() => { p.set(withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1)); }, [p]);
   const ring = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - p.value), transform: [{ scale: 1 + p.value * 1.6 }] }));
   return (
     <View style={{ width: size, height: size }}>
@@ -176,7 +176,7 @@ export function Handle() {
 
 export function Breath({ children }: { children: React.ReactNode }) {
   const s = useSharedValue(0);
-  useEffect(() => { s.value = withRepeat(withSequence(withTiming(1, { duration: 4000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 6000, easing: Easing.inOut(Easing.sin) })), -1); }, [s]);
+  useEffect(() => { s.set(withRepeat(withSequence(withTiming(1, { duration: 4000, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 6000, easing: Easing.inOut(Easing.sin) })), -1)); }, [s]);
   const st = useAnimatedStyle(() => ({ transform: [{ scale: 0.8 + s.value * 0.25 }] }));
   return <Animated.View style={st}>{children}</Animated.View>;
 }

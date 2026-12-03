@@ -76,8 +76,8 @@ export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) =
   const x = useSharedValue(on ? 20 : 0);
   const w = useSharedValue(24);
   useEffect(() => {
-    w.value = withSequence(withTiming(32, { duration: 120 }), withSpring(24, { stiffness: 300, damping: 30 }));
-    x.value = withSpring(on ? 20 : 0, { stiffness: 300, damping: 30 });
+    w.set(withSequence(withTiming(32, { duration: 120 }), withSpring(24, { stiffness: 300, damping: 30 })));
+    x.set(withSpring(on ? 20 : 0, { stiffness: 300, damping: 30 }));
   }, [on, w, x]);
   const knob = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: on ? x.value - (w.value - 24) : x.value }] }));
   return (
@@ -93,7 +93,7 @@ export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) =
 export function Segmented({ items, value, onChange, width }: { items: string[]; value: number; onChange: (i: number) => void; width?: number }) {
   const { c, dark } = useTheme();
   const x = useSharedValue(value);
-  useEffect(() => { x.value = withSpring(value, { stiffness: 300, damping: 30 }); }, [value, x]);
+  useEffect(() => { x.set(withSpring(value, { stiffness: 300, damping: 30 })); }, [value, x]);
   const n = items.length;
   const thumb = useAnimatedStyle(() => ({ left: `${(x.value / n) * 100}%` as const }));
   return (

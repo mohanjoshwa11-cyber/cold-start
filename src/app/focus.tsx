@@ -6,6 +6,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withT
 
 import { Ring } from '@/components/Ring';
 import { lookOf } from '@/data/derive';
+import { useNow } from '@/data/hooks';
 import { elapsedMs, useStore } from '@/data/store';
 import { hm, nowMinutes, pad } from '@/data/time';
 import { logSessionToCalendar } from '@/services/calendar';
@@ -48,40 +49,43 @@ export default function Focus() {
   const projects = useStore(s => s.projects);
   const settings = useStore(s => s.settings);
   const { pauseFocus, resumeFocus, extendFocus, endFocus } = useStore.getState();
+  const t = useNow(1000);
   const [counting, setCounting] = useState(() => !!focus && Date.now() - focus.firstStart < 2000);
-  const [, tick] = useState(0);
+  const timeUp = !!focus && !counting && elapsedMs(focus, t) >= focus.planned * 60000;
   const ended = useRef(false);
+  const finishRef = useRef<(c: boolean) => void>(() => {});
   const pulse = useSharedValue(1);
   const heroSt = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
-  const minute = focus ? Math.floor(elapsedMs(focus) / 60000) : 0;
-  useEffect(() => { if (minute > 0) pulse.value = withSequence(withTiming(1.03, { duration: 120 }), withTiming(1, { duration: 200 })); }, [minute, pulse]);
+  const minute = focus ? Math.floor(elapsedMs(focus, t) / 60000) : 0;
+  useEffect(() => { if (minute > 0) pulse.set(withSequence(withTiming(1.03, { duration: 120 }), withTiming(1, { duration: 200 }))); }, [minute, pulse]);
 
-  useEffect(() => { const id = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(id); }, []);
   useEffect(() => {
     if (!focus || counting) return;
     if (!focus.pausedAt) Sound.play(settings.sound); else Sound.pause();
   }, [focus?.pausedAt, counting, settings.sound, focus]);
   useEffect(() => () => { if (!useStore.getState().focus) Sound.stop(); }, []);
 
+  useEffect(() => { if (timeUp) finishRef.current(true); }, [timeUp]);
   if (!focus) return <Redirect href="/" />;
   const item = focus.itemId ? items.find(i => i.id === focus.itemId) : undefined;
   const look = item ? lookOf(item, projects) : { fam: 'green' as const, pose: 'write' };
-  const ms = elapsedMs(focus);
+  const ms = elapsedMs(focus, t);
   const plannedMs = focus.planned * 60000;
   const remain = plannedMs - ms;
   const paused = !!focus.pausedAt;
-  const endsAt = nowMinutes() + Math.ceil(remain / 60000);
-  const nextItem = items.filter(i => i.date === item?.date && i.start != null && !i.done && i.id !== item?.id && i.start >= (item?.start ?? nowMinutes())).sort((a, b) => a.start! - b.start!)[0];
+  const endsAt = nowMinutes(new Date(t)) + Math.ceil(remain / 60000);
+  const nextItem = items.filter(i => i.date === item?.date && i.start != null && !i.done && i.id !== item?.id && i.start >= (item?.start ?? nowMinutes(new Date(t)))).sort((a, b) => a.start! - b.start!)[0];
 
-  const finish = (complete: boolean) => {
+  function finish(complete: boolean) {
     if (ended.current) return;
     ended.current = true;
     const s = endFocus({ markDone: complete });
     Sound.stop();
     if (s) logSessionToCalendar(s).catch(() => {});
     if (s) { successH(); router.replace({ pathname: '/done', params: { id: s.id } }); } else router.replace('/');
-  };
-  if (!counting && remain <= 0 && !ended.current) setTimeout(() => finish(true), 0);
+  }
+  // eslint-disable-next-line react-hooks/refs
+  finishRef.current = finish;
 
 
   if (counting) return <CountIn title={focus.title} sub={`${focus.planned} min · ${Sound.soundOf(settings.sound).title} · Notifications held`} onDone={() => { heavyH(); setCounting(false); }} />;
@@ -111,12 +115,12 @@ export default function Focus() {
             {warm ? <LiveDot /> : <Icon name="pause" size={14} c="text/tertiary" />}
             <T v="Overline" c={T2}>{paused ? 'Paused' : `Focus${item?.projectId ? ' · ' + (projects.find(p => p.id === item.projectId)?.name || '') : ''}`}</T>
           </Row>
-          <Bot pose={paused ? 'paused' : look.pose} shape={paused ? undefined : look.shape} size={40} tile={warm} float={false} />
+          <Bot pose={paused ? 'paused' : look.pose} shape={paused ? undefined : look.shape} trait={look.trait} size={40} tile={warm} float={false} />
         </Row>
         <Dots value={mmss(remain)} h={80} c={T1} />
         <View style={{ alignSelf: 'stretch' }}><Ticks n={30} done={Math.max(1, Math.round((ms / plannedMs) * 30))} h={36} tile={warm} /></View>
         <Row between style={{ alignSelf: 'stretch' }}>
-          <T v="Label/S" c={T2}>{paused ? `Paused for ${mmss(Date.now() - focus.pausedAt!)}` : `${Math.floor(ms / 60000)} of ${focus.planned} min`}</T>
+          <T v="Label/S" c={T2}>{paused ? `Paused for ${mmss(t - focus.pausedAt!)}` : `${Math.floor(ms / 60000)} of ${focus.planned} min`}</T>
           <T v="Label/S" c={T2}>Ends {hm(endsAt)}</T>
         </Row>
       </Animated.View>

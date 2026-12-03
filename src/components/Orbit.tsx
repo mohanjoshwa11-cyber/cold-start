@@ -14,7 +14,7 @@ export function Orbit({ S = 280, progress, count }: { S?: number; progress: numb
   const { c, dark } = useTheme();
   const reduce = useStore(s => s.settings.reduceMotion);
   const a = useSharedValue(0);
-  useEffect(() => { if (!reduce) a.value = withRepeat(withTiming(1, { duration: 6000, easing: Easing.linear }), -1); }, [a, reduce]);
+  useEffect(() => { if (!reduce) a.set(withRepeat(withTiming(1, { duration: 6000, easing: Easing.linear }), -1)); }, [a, reduce]);
   const outer = useAnimatedStyle(() => ({ transform: [{ rotate: `${-120 * a.value}deg` }] }));
   const inner = useAnimatedStyle(() => ({ transform: [{ rotate: `${90 * a.value}deg` }] }));
   const C = S / 2, R = (S - 8) / 2 - 1.5;

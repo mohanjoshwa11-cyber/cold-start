@@ -21,7 +21,7 @@ export function setupNotifications() {
   // keep the deck's nudges in step with the data
   let last = '';
   useStore.subscribe(s => {
-    const sig = JSON.stringify([deckOf(s.items).map(i => [i.id, i.start, i.done, i.title]), s.settings.notify, s.settings.windDown]);
+    const sig = JSON.stringify([dayKey(), deckOf(s.items).map(i => [i.id, i.start, i.done, i.title]), s.settings.notify, s.settings.windDown, focusMin(s.sessions, dayKey()) > 0]);
     if (sig !== last) { last = sig; scheduleDay().catch(() => {}); }
   });
 }
@@ -54,6 +54,7 @@ export async function scheduleDay() {
     if (settings.notify.blockEnding && it.kind === 'focus') plan.push({ when: at(end(it) - 5), title: '5 minutes left', body: it.title });
   }
   if (settings.notify.streakRisk && focusMin(sessions, today) === 0) plan.push({ when: at(21 * 60), title: 'Streak at risk', body: 'Nothing logged today yet. One 10-minute block keeps it alive.' });
+  if (settings.notify.weeklyReport && new Date().getDay() === 0) plan.push({ when: at(18 * 60), title: 'Your weekly report is ready', body: 'How the week went, written for you' });
   if (settings.notify.dailyReport) plan.push({ when: at(21 * 60), title: 'Your daily report is ready', body: 'Written for you · tap to read' });
   for (const p of plan.filter(p => p.when.getTime() > now + 5000)) {
     await Notifications.scheduleNotificationAsync({
