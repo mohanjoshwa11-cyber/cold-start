@@ -5,18 +5,18 @@ import { ScrollView, type ScrollViewInstance, TextInput, View, useWindowDimensio
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ChoiceSheet, TimeSheet } from '@/components/Sheet';
-import { drain, LiquidLoader } from '@/components/Liquid';
+import { bloom, Loader } from '@/components/Motion';
 import { Splash } from '@/components/Splash';
 import { buildStarterDeck, useStore } from '@/data/store';
 import { hm } from '@/data/time';
 import { importCalendarToday } from '@/services/calendar';
 import { shadow, type TileFam, useTheme } from '@/theme';
-import { Bot, Button, Chip, Col, Divider, ListRow, Pager, Panel, Row, Screen, T, Tile, Toggle } from '@/ui';
+import { Glyph, Button, Chip, Col, Divider, ListRow, Pager, Panel, Row, Screen, T, Tile, Toggle } from '@/ui';
 
 const ONB: [string, TileFam, string, string][] = [
-  ['hello', 'orange', 'Your day, as a deck of cards', 'Everything you plan becomes a card. The one on top is what you do now.'],
-  ['deck', 'green', 'Start in one tap', 'A three-second count-in, a quiet timer and the sound you like. No set-up.'],
-  ['focus', 'blue', 'Every minute counts itself', 'Focus is logged to your calendar and turned into reports written for you.'],
+  ['layers', 'orange', 'Your day, as a deck of cards', 'Everything you plan becomes a card. The one on top is what you do now.'],
+  ['circle-play', 'green', 'Start in one tap', 'A three-second count-in, a quiet timer and the sound you like. No set-up.'],
+  ['chart', 'blue', 'Every minute counts itself', 'Focus is logged to your calendar and turned into reports written for you.'],
 ];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const workDaysLabel = (d: number[]) => {
@@ -42,7 +42,7 @@ function Onboarding({ onDone }: { onDone: () => void }) {
         {ONB.map(([pose, fam, title, body]) => (
           <View key={pose} style={{ width, paddingHorizontal: 20, gap: 24 }}>
             <Tile fam={fam} radius={40} style={[{ height: 340, alignItems: 'center', justifyContent: 'center' }, shadow(dark, dark ? 0.5 : 0.12, 14, 32)]}>
-              <Bot pose={pose} size={200} tile />
+              <Glyph icon={pose} size={168} tile />
             </Tile>
             <View style={{ alignItems: 'center' }}><Pager n={3} on={ONB.findIndex(o => o[0] === pose)} /></View>
             <Col gap={12}>
@@ -57,6 +57,7 @@ function Onboarding({ onDone }: { onDone: () => void }) {
 }
 
 function Goal() {
+  const { width, height } = useWindowDimensions();
   const s = useStore(st => st.settings);
   const set = useStore(st => st.set);
   const { c } = useTheme();
@@ -68,7 +69,7 @@ function Goal() {
     buildStarterDeck();
     useStore.setState({ lastAdded: undefined });
     setBuilding(true);
-    setTimeout(() => drain({ label: 'Ready', sub: 'Your first deck is set', onCovered: () => router.replace('/') }), 1500);
+    setTimeout(() => bloom({ at: { x: width / 2, y: height / 2 }, label: 'Ready', sub: 'Your first deck is set', onCovered: () => router.replace('/') }), 1400);
   };
   const toggleCal = async (v: boolean) => {
     if (v) {
@@ -76,7 +77,7 @@ function Goal() {
       set({ importCalendar: r.granted, integrations: { ...s.integrations, appleCalendar: r.granted } });
     } else set({ importCalendar: false });
   };
-  if (building) return <Screen center><LiquidLoader size={140} label="Building your deck" /></Screen>;
+  if (building) return <Screen center><Loader size={64} label="Building your deck" /></Screen>;
   return (
     <Screen scroll gap={24} bottom={<Button label="Build my deck" full onPress={finish} />}>
       <Col gap={10}>

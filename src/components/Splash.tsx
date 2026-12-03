@@ -1,15 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, RadialGradient, Stop, SvgXml } from 'react-native-svg';
 
-import { bot, COL } from '@/art/bots';
 import { logoSvg } from '@/art/logo';
 import { useStore } from '@/data/store';
 import { type Token, useTheme } from '@/theme';
-import { Bot, T } from '@/ui';
+import { T } from '@/ui';
 
-import { Blob, launch, revealFromLiquid, useClock } from './Liquid';
+import { EASE, launch } from './Motion';
 
 // [tile token, w, h, centre x, centre y, rotation, alpha, drift dx, dy, drot] on a 402 × 874 frame
 const STREAKS: [Token, number, number, number, number, number, number, number, number, number][] = [
@@ -53,83 +52,39 @@ export function Streaks() {
   );
 }
 
-// Boot runs in place: six frames, 80 ms each. [squash, tilt, lift, dash lengths]
-const RUN: [number, number, number, number[]][] = [
-  [0.16, 4, 0, [36, 22, 28]], [-0.08, 10, 12, [44, 30, 20]], [-0.14, 12, 28, [30, 40, 26]],
-  [-0.04, 8, 34, [24, 34, 38]], [0.02, 4, 20, [34, 24, 32]], [-0.06, 2, 6, [40, 28, 22]],
-];
-export function BootRun({ size = 200 }: { size?: number }) {
-  const { dark, c } = useTheme();
-  const [f, setF] = useState(0);
-  const col = dark ? COL.white : COL.ink;
-  const frames = useMemo(() => RUN.map(([sq, tilt], i) => bot('boot', { color: col, expr: i === 0 ? 'blink' : 'focus', squash: sq, tilt, shadow: false })), [col]);
-  useEffect(() => { const id = setInterval(() => setF(x => (x + 1) % 6), 80); return () => clearInterval(id); }, []);
-  const k = size / 200;
-  const [, , lift, dl] = RUN[f];
-  const dash = [c['tile/blue/core'], c['tile/pink/core'], c['tile/orange/core']];
-  const sw = 80 * (1 - lift / 70);
-  return (
-    <View style={{ width: size, height: size }}>
-      <View style={{ position: 'absolute', left: (104 - sw / 2) * k, top: 182 * k, width: sw * k, height: 8 * k, borderRadius: 99, backgroundColor: dark ? '#fff' : '#000', opacity: (dark ? 0.1 : 0.12) * (1 - lift / 60) }} />
-      {dl.map((L, j) => (
-        <View key={j} style={{ position: 'absolute', left: (34 - L + (j % 2) * 8) * k, top: (96 + j * 18 - lift * 0.5) * k, width: L * k, height: 6 * k, borderRadius: 3, backgroundColor: dash[j], opacity: 0.9 - j * 0.15 }} />
-      ))}
-      <View style={{ position: 'absolute', left: 24 * k, top: (20 - lift) * k }}>
-        <SvgXml xml={frames[f]} width={160 * k} height={160 * k} />
-      </View>
-    </View>
-  );
-}
-
 /**
- * Splash, liquid version (~3.2 s): an orange ink blob wells up in the middle with Boot inside,
- * the wordmark settles under it, then the ink floods the screen and drains away into the app.
+ * Splash (~2.6 s, ~1.7 s on later launches): colour ribbons drift in, "cold" sharpens out of
+ * the grey, "start" slides home, the tagline settles, then the whole frame eases up and dissolves
+ * into the app underneath, so there is no hard cut.
  */
 export function Splash({ onDone, quick }: { onDone: () => void; quick?: boolean }) {
   const { c, dark } = useTheme();
-  const { width: W, height: H } = useWindowDimensions();
-  const k = quick ? 0.62 : 1; // the every-launch version is shorter
-  const t = useClock() / k;
-  const cold = useSharedValue(0), start = useSharedValue(0), tag = useSharedValue(0);
+  const k = quick ? 0.65 : 1;
+  const cold = useSharedValue(0), start = useSharedValue(0), tag = useSharedValue(0), out = useSharedValue(0), ribbons = useSharedValue(0);
   useEffect(() => {
     launch.introDone = true;
-    cold.set(withDelay(900 * k, withTiming(1, { duration: 700 * k, easing: Easing.out(Easing.quad) })));
-    start.set(withDelay(1300 * k, withSpring(1, { stiffness: 300, damping: 30 })));
-    tag.set(withDelay(1800 * k, withTiming(1, { duration: 500 * k })));
-    const t1 = setTimeout(() => { revealFromLiquid(); onDone(); }, 3200 * k);
-    return () => clearTimeout(t1);
-  }, [cold, start, tag, onDone, k]);
-  const coldSt = useAnimatedStyle(() => ({ opacity: cold.value, transform: [{ translateY: 10 * (1 - cold.value) }] }));
-  const startSt = useAnimatedStyle(() => ({ opacity: start.value, transform: [{ translateX: 28 * (1 - start.value) }] }));
-  const tagSt = useAnimatedStyle(() => ({ opacity: tag.value }));
-
-  // well up with a little overshoot, breathe, then flood the whole screen
-  const R0 = 92;
-  const up = Math.min(1, t / 800);
-  const grow = up < 1 ? R0 * (1 - Math.pow(1 - up, 3)) * (1 + 0.12 * Math.sin(up * Math.PI)) : R0 * (1 + 0.03 * Math.sin((t - 800) / 300));
-  const flood = Math.max(0, Math.min(1, (t - 2600) / 600));
-  const big = Math.hypot(W, H);
-  const R = grow + flood * flood * big;
-  const size = Math.max(240, R * 2.6);
+    ribbons.set(withTiming(1, { duration: 900 * k, easing: EASE }));
+    cold.set(withDelay(250 * k, withTiming(1, { duration: 700 * k, easing: EASE })));
+    start.set(withDelay(650 * k, withTiming(1, { duration: 650 * k, easing: EASE })));
+    tag.set(withDelay(1050 * k, withTiming(1, { duration: 600 * k, easing: EASE })));
+    out.set(withDelay(2000 * k, withTiming(1, { duration: 600 * k, easing: EASE }, f => { if (f) runOnJS(onDone)(); })));
+  }, [cold, start, tag, out, ribbons, onDone, k]);
+  const coldSt = useAnimatedStyle(() => ({ opacity: cold.value, transform: [{ translateY: 14 * (1 - cold.value) }, { scale: 1.06 - 0.06 * cold.value }] }));
+  const startSt = useAnimatedStyle(() => ({ opacity: start.value, transform: [{ translateX: 22 * (1 - start.value) }] }));
+  const tagSt = useAnimatedStyle(() => ({ opacity: tag.value, transform: [{ translateY: 8 * (1 - tag.value) }] }));
+  const frame = useAnimatedStyle(() => ({ opacity: 1 - out.value, transform: [{ scale: 1 + 0.05 * out.value }] }));
+  const rib = useAnimatedStyle(() => ({ opacity: ribbons.value, transform: [{ scale: 1.15 - 0.15 * ribbons.value }] }));
   const coldCol = dark ? c['grad/cold'] : c['text/tertiary'];
   return (
-    <View style={{ flex: 1, backgroundColor: c['bg/base'], alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', top: H / 2 - 150 - size / 2, left: W / 2 - size / 2 }}>
-        <Blob size={size} R={R} t={t * 1.2} color={c['tile/orange/core']} specks={flood > 0 ? 60 : 30}>
-          <View style={{ opacity: Math.min(1, t / 500) * (1 - flood), transform: [{ scale: 0.6 + 0.4 * up }] }}>
-            <Bot pose="hello" size={120} tile />
-          </View>
-        </Blob>
+    <Animated.View style={[{ flex: 1, backgroundColor: c['bg/base'], alignItems: 'center', justifyContent: 'center' }, frame]}>
+      <Animated.View style={[StyleSheet.absoluteFill, rib]}><Streaks /></Animated.View>
+      <View style={{ flexDirection: 'row' }}>
+        <Animated.View style={coldSt}><SvgXml xml={logoSvg('cold', coldCol)} width={157} height={60} /></Animated.View>
+        <Animated.View style={startSt}><SvgXml xml={logoSvg('start', c['text/primary'])} width={165.5} height={60} /></Animated.View>
       </View>
-      <View style={{ position: 'absolute', top: H / 2 + 10, alignItems: 'center', opacity: 1 - flood }}>
-        <View style={{ flexDirection: 'row' }}>
-          <Animated.View style={coldSt}><SvgXml xml={logoSvg('cold', coldCol)} width={125.6} height={48} /></Animated.View>
-          <Animated.View style={startSt}><SvgXml xml={logoSvg('start', c['text/primary'])} width={132.4} height={48} /></Animated.View>
-        </View>
-        <Animated.View style={[{ marginTop: 18 }, tagSt]}>
-          <T v="Body/L" c="text/secondary" align="center">Start cold. Finish warm.</T>
-        </Animated.View>
-      </View>
-    </View>
+      <Animated.View style={[{ marginTop: 18 }, tagSt]}>
+        <T v="Body/L" c="text/secondary" align="center">Start cold. Finish warm.</T>
+      </Animated.View>
+    </Animated.View>
   );
 }

@@ -7,7 +7,7 @@ import { useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { hm, relDay } from '@/data/time';
 import type { Item } from '@/data/types';
-import { Bot, IconBtn, NavBar, Panel, Row, Screen, SecHead, Segmented, T, TaskRow } from '@/ui';
+import { Glyph, IconBtn, NavBar, Panel, Row, Screen, SecHead, Segmented, T, TaskRow } from '@/ui';
 
 export default function Todo() {
   const items = useStore(s => s.items);
@@ -39,7 +39,7 @@ export default function Todo() {
       {tab === 3 && list('Done', done.slice(0, 50))}
       <Panel pad={16}>
         <Row gap={12}>
-          <Bot pose="capture" size={40} float={false} />
+          <Glyph icon="inbox" size={40} />
           <T v="Body/M" c="text/secondary" style={{ flex: 1 }}>Tap a to-do and give it a time to put it on your deck.</T>
         </Row>
       </Panel>

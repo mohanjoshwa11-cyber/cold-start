@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { Children, isValidElement, useEffect } from 'react';
 import { ScrollView, View, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { shadow, softShadow, type TileFam, type Token, useTheme } from '@/theme';
@@ -14,6 +14,17 @@ import { TileBg } from './Tile';
 
 type ScreenProps = { children: React.ReactNode; scroll?: boolean; bottom?: React.ReactNode; gap?: number; pad?: number; center?: boolean; backdrop?: React.ReactNode; bg?: Token | string; style?: ViewStyle; header?: React.ReactNode };
 
+const RISE = Easing.bezier(0.2, 0, 0, 1);
+/** Scrolling screens build in: each block rises 25 pt and fades in, 40 ms after the one above. */
+function Stagger({ children }: { children: React.ReactNode }) {
+  let i = 0;
+  return Children.map(children, ch => {
+    if (!isValidElement(ch)) return ch;
+    const d = Math.min(i++, 9) * 40;
+    return <Animated.View key={ch.key ?? undefined} entering={FadeInDown.duration(520).delay(d).easing(RISE)}>{ch}</Animated.View>;
+  });
+}
+
 /** A screen: flat grey canvas (colour lives in the tiles, never in the background), 20-pt sides. */
 export function Screen({ children, scroll, bottom, gap = 20, pad = 20, center, backdrop, bg = 'bg/base', style, header }: ScreenProps) {
   const { col } = useTheme();
@@ -25,7 +36,7 @@ export function Screen({ children, scroll, bottom, gap = 20, pad = 20, center, b
       {header ? <View style={{ paddingHorizontal: pad, paddingTop: 8 }}>{header}</View> : null}
       {scroll ? (
         <ScrollView contentContainerStyle={[body, { paddingBottom: bottom ? 24 : ins.bottom + 24 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          {children}
+          <Stagger>{children}</Stagger>
         </ScrollView>
       ) : (
         <View style={[{ flex: 1 }, body, { paddingBottom: bottom ? 8 : ins.bottom + 8 }]}>{children}</View>

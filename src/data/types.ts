@@ -1,7 +1,5 @@
 export type Kind = 'focus' | 'task' | 'meeting' | 'habit' | 'reminder' | 'break';
-export type BotColor = 'green' | 'blue' | 'pink' | 'orange' | 'amber' | 'coral' | 'slate' | 'theme';
-export type BotShape = 'boot' | 'sprout' | 'dash' | 'bloom' | 'ember' | 'bean' | 'tile' | 'spark';
-export type BotTrait = 'leaf' | 'antenna' | 'feet' | 'petal' | 'ears' | 'orbit';
+export type ProjectColor = 'green' | 'blue' | 'pink' | 'orange' | 'amber' | 'coral' | 'slate' | 'theme';
 
 export interface Subtask { id: string; title: string; done: boolean }
 
@@ -46,7 +44,7 @@ export interface Habit {
 export interface Project {
   id: string;
   name: string;
-  bot: { shape: BotShape; color: BotColor; trait: BotTrait };
+  color: ProjectColor;
   status: 'active' | 'someday' | 'done';
   due?: string;
   createdAt: string;

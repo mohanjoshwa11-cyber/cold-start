@@ -4,9 +4,9 @@ import { cardLabel, end, KIND, lookOf } from '@/data/derive';
 import { dur, hm } from '@/data/time';
 import type { Item, Project } from '@/data/types';
 import { shadow, useTheme } from '@/theme';
-import { Bot, LiveDot, Row, T, Ticks, TileBg } from '@/ui';
+import { Dots, Icon, LiveDot, Row, T, Ticks, TileBg } from '@/ui';
 
-/** The deck card. Live = a vivid tile in the block's colour with its bot, a live dot and progress ticks. Next/Done sit plainer. */
+/** The deck card. Live = a vivid tile in the block's colour with a big countdown, a live dot and progress ticks. Next/Done sit plainer. */
 export function DeckCard({ item, state, projects, now, elapsed }: { item: Item; state: 'now' | 'next' | 'late' | 'done'; projects: Project[]; now: number; elapsed?: number }) {
   const { c, dark } = useTheme();
   const look = lookOf(item, projects);
@@ -21,9 +21,15 @@ export function DeckCard({ item, state, projects, now, elapsed }: { item: Item; 
     <View style={[{ borderRadius: 32, overflow: 'hidden', paddingTop: 16, paddingHorizontal: 20, paddingBottom: 20, gap: 10, backgroundColor: c['card/fill'] }, live ? shadow(dark, dark ? 0.5 : 0.12, 14, 32) : null]}>
       {live ? <TileBg fam={look.fam} radius={32} /> : null}
       {live ? (
-        <View style={{ height: 132, alignItems: 'center', justifyContent: 'center' }}>
-          <Bot pose={look.pose} shape={look.shape} trait={look.trait} size={120} tile />
-        </View>
+        <Row between style={{ height: 120, alignItems: 'flex-end' }}>
+          <Row gap={8} style={{ alignItems: 'flex-end' }}>
+            <Dots value={isNow ? String(Math.max(0, Math.round(total - spent))) : hm(item.start!).replace(/\s?[ap]m$/i, '')} h={72} c="text/on-tile" />
+            <T v="Label/M" c="text/on-tile-2" style={{ marginBottom: 6 }}>{isNow ? 'min left' : 'starts'}</T>
+          </Row>
+          <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)', marginBottom: 8 }}>
+            <Icon name={look.icon} size={20} c="text/on-tile" />
+          </View>
+        </Row>
       ) : null}
       <Row between>
         <Row gap={6}>

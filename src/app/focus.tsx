@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
 
-import { drain } from '@/components/Liquid';
+import { bloom } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { lookOf } from '@/data/derive';
 import { useNow } from '@/data/hooks';
@@ -13,7 +13,7 @@ import { hm, nowMinutes, pad } from '@/data/time';
 import { logSessionToCalendar } from '@/services/calendar';
 import * as Sound from '@/services/sound';
 import { shadow, softShadow, useTheme } from '@/theme';
-import { Bot, Col, Dots, Icon, IconBtn, LiveDot, Press, Row, Screen, Spacer, T, Ticks, TileBg, heavyH, successH, tapH } from '@/ui';
+import { Col, Dots, Icon, IconBtn, LiveDot, Press, Row, Screen, Spacer, T, Ticks, TileBg, heavyH, successH, tapH } from '@/ui';
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
 
@@ -69,7 +69,7 @@ export default function Focus() {
   useEffect(() => { if (timeUp) finishRef.current(true); }, [timeUp]);
   if (!focus) return <Redirect href="/" />;
   const item = focus.itemId ? items.find(i => i.id === focus.itemId) : undefined;
-  const look = item ? lookOf(item, projects) : { fam: 'green' as const, pose: 'write' };
+  const look = item ? lookOf(item, projects) : { fam: 'green' as const, icon: 'timer' };
   const ms = elapsedMs(focus, t);
   const plannedMs = focus.planned * 60000;
   const remain = plannedMs - ms;
@@ -83,7 +83,7 @@ export default function Focus() {
     const s = endFocus({ markDone: complete });
     Sound.stop();
     if (s) logSessionToCalendar(s).catch(() => {});
-    if (s) { successH(); drain({ label: `+${s.minutes}m`, sub: complete ? 'Block done' : 'Focus logged', onCovered: () => router.replace({ pathname: '/done', params: { id: s.id } }) }); } else router.replace('/');
+    if (s) { successH(); bloom({ fam: look.fam, label: `+${s.minutes}m`, sub: complete ? 'Block done' : 'Focus logged', onCovered: () => router.replace({ pathname: '/done', params: { id: s.id } }) }); } else router.replace('/');
   }
   // eslint-disable-next-line react-hooks/refs
   finishRef.current = finish;
@@ -116,7 +116,7 @@ export default function Focus() {
             {warm ? <LiveDot /> : <Icon name="pause" size={14} c="text/tertiary" />}
             <T v="Overline" c={T2}>{paused ? 'Paused' : `Focus${item?.projectId ? ' · ' + (projects.find(p => p.id === item.projectId)?.name || '') : ''}`}</T>
           </Row>
-          <Bot pose={paused ? 'paused' : look.pose} shape={paused ? undefined : look.shape} trait={look.trait} size={40} tile={warm} float={false} />
+          <Icon name={paused ? 'pause' : look.icon} size={18} c={T1} />
         </Row>
         <Dots value={mmss(remain)} h={80} c={T1} />
         <View style={{ alignSelf: 'stretch' }}><Ticks n={30} done={Math.max(1, Math.round((ms / plannedMs) * 30))} h={36} tile={warm} /></View>

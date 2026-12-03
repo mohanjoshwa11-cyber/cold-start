@@ -8,7 +8,7 @@ import { fromKey, hm, WEEKDAYS } from '@/data/time';
 import type { Reminder } from '@/data/types';
 import { deleteReminder, ensurePermission, saveReminder, scheduleReminder } from '@/services/notify';
 import { useTheme } from '@/theme';
-import { Bot, Button, Chip, Col, IconBtn, ListRow, NavBar, Panel, Row, Screen, SecHead, Segmented, T, Toggle, textStyle } from '@/ui';
+import { Glyph, Button, Chip, Col, IconBtn, ListRow, NavBar, Panel, Row, Screen, SecHead, Segmented, T, Toggle, textStyle } from '@/ui';
 
 const ICONS = ['bell', 'phone', 'droplets', 'moon', 'dumbbell', 'coffee', 'book-open', 'mail'];
 export function repeatLabel(r: Reminder) {
@@ -53,7 +53,7 @@ export default function Reminders() {
       <NavBar title="Reminders" right={<IconBtn icon="plus" onPress={() => open('new')} />} />
       <Panel pad={14}>
         <Row gap={12}>
-          <Bot pose="remind" size={80} />
+          <Glyph icon="bell" size={80} />
           <Col gap={2} style={{ flex: 1 }}>
             <T v="Title/M">{nextUp ? `Next nudge at ${hm(nextUp.time, { ampm: true })}` : 'No more nudges today'}</T>
             <T v="Body/S" c="text/tertiary">{nextUp ? `${nextUp.title} · ${repeatLabel(nextUp)}` : `${reminders.filter(r => r.enabled).length} reminders on`}</T>

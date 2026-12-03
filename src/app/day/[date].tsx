@@ -6,7 +6,7 @@ import { useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { dur, hm, longDay } from '@/data/time';
 import { useTheme } from '@/theme';
-import { Bot, Col, Dots, IconBtn, LiveDot, NavBar, Panel, Row, Screen, SecHead, T, Ticks } from '@/ui';
+import { Glyph, Col, Dots, IconBtn, LiveDot, NavBar, Panel, Row, Screen, SecHead, T, Ticks } from '@/ui';
 
 type Log = { t: number; title: string; meta: string; st: 'done' | 'gap' | 'now' | 'todo' };
 
@@ -81,7 +81,7 @@ export default function DayLog() {
       </View>
       <Panel pad={16}>
         <Row gap={12} align="flex-start">
-          <Bot pose="stats" size={40} float={false} />
+          <Glyph icon="chart" size={40} />
           <Col gap={4} style={{ flex: 1 }}>
             <T v="Label/M">For tomorrow</T>
             <T v="Body/M" c="text/secondary">{ss.length ? `Your first start was ${hm(Math.min(...ss.map(s => mins(s.start))))}. Tomorrow opens with a 10-minute warm-up before your first block.` : 'Start with one short block tomorrow. Ten minutes is enough to warm up.'}</T>

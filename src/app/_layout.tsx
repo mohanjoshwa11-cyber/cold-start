@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { drain, FxLayer } from '@/components/Liquid';
+import { bloom, FxLayer } from '@/components/Motion';
 import { useStore } from '@/data/store';
 import { setupNotifications } from '@/services/notify';
 import { startSync } from '@/services/sync';
@@ -39,7 +39,7 @@ export default function RootLayout() {
       }
       // web preview only: ?fx=1 plays the success drain (used for recordings)
       if (Platform.OS === 'web' && typeof location !== 'undefined' && location.search.includes('fx=1')) {
-        setTimeout(() => drain({ label: '+50m', sub: 'Block done' }), 4200);
+        setTimeout(() => bloom({ label: '+50m', sub: 'Block done', onCovered: () => {} }), 3200);
       }
     }
   }, [ready]);

@@ -9,7 +9,7 @@ import { useDeck, useNow, useProgress, useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { durShort, hm } from '@/data/time';
 import { useTheme } from '@/theme';
-import { Bot, Button, Col, Dots, IconBtn, Panel, Row, Screen, Spacer, Stat, T } from '@/ui';
+import { Button, Col, Dots, Icon, IconBtn, Panel, Row, Screen, Spacer, Stat, T } from '@/ui';
 
 /** Counts 0 → n in five quick steps (0.8 s, ease out). */
 function CountUp({ to }: { to: number }) {
@@ -57,7 +57,7 @@ export default function Done() {
     <Screen center gap={18} bottom={unclaimed ? <Button label="You unlocked a streak badge" full onPress={() => router.replace('/streak')} /> : <Button label="Back to my deck" variant="Secondary" full onPress={() => router.replace('/')} />}>
       <Spacer />
       <Ring size={248} progress={1} animate delay={300}>
-        <Bot pose="party" size={160} />
+        <Icon name="check" size={88} sw={1.25} />
       </Ring>
       <Col gap={2} center>
         <CountUp to={s?.minutes ?? 0} />

@@ -9,7 +9,7 @@ import { useStore } from '@/data/store';
 import { durShort, fromKey, MONTHS } from '@/data/time';
 import { TodayStrip } from '@/components/TodayStrip';
 import { shadow, useTheme } from '@/theme';
-import { Bot, Col, Icon, IconBtn, NavBar, Panel, Press, Row, Screen, Segmented, T, WarmFill } from '@/ui';
+import { Glyph, Col, Icon, IconBtn, NavBar, Panel, Press, Row, Screen, Segmented, T, WarmFill } from '@/ui';
 
 export default function CalendarMonth() {
   const { c } = useTheme();
@@ -62,7 +62,7 @@ export default function CalendarMonth() {
       </Row>
       <Panel onPress={() => router.push({ pathname: '/day/[date]', params: { date: sel } })}>
         <Row gap={12}>
-          <Bot pose="calendar" size={40} float={false} />
+          <Glyph icon="calendar" size={40} />
           <Col gap={2} style={{ flex: 1 }}>
             <T v="Title/M">{['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][sd.getDay()]} {sd.getDate()}</T>
             <T v="Body/S" c="text/tertiary">{durShort(selMin)} focused · {selDeck.filter(b => b.done).length} of {selDeck.length} blocks</T>

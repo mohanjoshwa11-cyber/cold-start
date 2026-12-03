@@ -1,49 +1,25 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path, SvgXml } from 'react-native-svg';
 
 import { badgeSvg } from '@/art/badges';
-import { boot as bootSvg, bot as botSvg, CAST, COL, PO } from '@/art/bots';
 import { dotPath } from '@/art/dots';
-import type { BotColor, BotShape } from '@/data/types';
-import { useStore } from '@/data/store';
 import { type Token, useTheme } from '@/theme';
 
-export const botHex = (color: BotColor | string, dark: boolean) =>
-  color === 'theme' ? (dark ? COL.white : COL.ink) : (COL as Record<string, string>)[color] || color;
+import { Icon } from './Icon';
 
-/** A bot in a pose from the kit (Boot is ink on light, snow on dark; on tiles every bot is white). */
-export const Bot = memo(function Bot({ pose = 'idle', size = 80, tile, float = true, color, expr, shape, trait }: { pose?: string; size?: number; tile?: boolean; float?: boolean; color?: string; expr?: string; shape?: BotShape; trait?: string }) {
-  const { dark } = useTheme();
-  const reduce = useStore(s => s.settings.reduceMotion);
-  const xml = useMemo(() => {
-    if (shape) {
-      const def = CAST[shape].color;
-      const col = tile ? '#FFFFFF' : color ? botHex(color, dark) : botHex(def, dark);
-      return botSvg(shape, { color: col, expr: expr || 'open', size, shadow: !tile, shadowA: dark ? 0 : 0.08, trait });
-    }
-    const key = poseCast(pose);
-    const themed = CAST[key].color === 'theme';
-    const col = tile ? '#FFFFFF' : color || (themed ? (dark ? COL.white : COL.ink) : undefined);
-    return bootSvg(pose, { color: col, size, shadow: !tile, shadowA: dark ? 0 : 0.08, over: expr ? { eyes: expr } : undefined });
-  }, [pose, size, tile, dark, color, expr, shape, trait]);
-
-  const y = useSharedValue(0);
-  useEffect(() => {
-    if (!float || reduce) return;
-    // floats up 8 pt (scaled) and settles, 1.6 s each way
-    y.set(withRepeat(withSequence(withTiming(-size * 0.05, { duration: 1600, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1600, easing: Easing.inOut(Easing.quad) })), -1));
-  }, [float, reduce, size, y]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+/**
+ * A clean mark: one line icon in a soft disc. On a tile it's white glass, elsewhere a quiet surface.
+ * Replaces character art everywhere, so screens stay typographic and calm.
+ */
+export const Glyph = memo(function Glyph({ icon, size = 80, tile }: { icon: string; size?: number; tile?: boolean }) {
+  const { c } = useTheme();
   return (
-    <Animated.View style={[{ width: size, height: size }, st]}>
-      <SvgXml xml={xml} width={size} height={size} />
-    </Animated.View>
+    <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: tile ? 'rgba(255,255,255,0.16)' : c['surface/raised'], borderWidth: 1, borderColor: tile ? 'rgba(255,255,255,0.32)' : c['card/stroke'] }}>
+      <Icon name={icon} size={Math.round(size * 0.4)} c={tile ? 'text/on-tile' : 'text/primary'} sw={size >= 100 ? 1.25 : 1.5} />
+    </View>
   );
 });
-
-const poseCast = (pose: string): keyof typeof CAST => ((PO as unknown as Record<string, string[]>)[pose] || PO.idle)[0] as keyof typeof CAST;
 
 /** Dot-matrix numerals (h = cap height). */
 export const Dots = memo(function Dots({ value, h = 48, c = 'text/primary' }: { value: string; h?: number; c?: Token | string }) {

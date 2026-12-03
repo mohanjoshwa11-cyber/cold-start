@@ -8,7 +8,7 @@ import { useNow } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { pad } from '@/data/time';
 import { type Token, useTheme } from '@/theme';
-import { Bot, Button, Dots, Row, Screen, Spacer, T, successH } from '@/ui';
+import { Glyph, Button, Dots, Row, Screen, Spacer, T, successH } from '@/ui';
 
 const BLOBS: [Token, number, number, number][] = [['tile/blue/mid', 420, 0.1, 0.18], ['tile/green/mid', 380, 0.75, 0.42], ['tile/pink/mid', 360, 0.2, 0.78]];
 
@@ -100,7 +100,7 @@ export default function Break() {
       <Orb label={`${Math.floor(left / 60)}:${pad(left % 60)}`} />
       <Spacer />
       <Row gap={10} style={{ alignSelf: 'stretch', paddingVertical: 10, paddingLeft: 6, paddingRight: 14, borderRadius: 28, backgroundColor: c['surface/glass'], borderWidth: 1, borderColor: c['line/subtle'] }}>
-        <Bot pose="rest" size={40} float={false} />
+        <Glyph icon="coffee" size={40} />
         <View style={{ flex: 1, gap: 2 }}>
           <T v="Label/M">Look 20 feet away</T>
           <T v="Body/S" c="text/secondary">for 20 seconds. Let your eyes go soft.</T>

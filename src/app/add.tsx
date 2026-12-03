@@ -9,7 +9,7 @@ import { dayKey, nowMinutes } from '@/data/time';
 import { findSlot, parseQuick, slotHint } from '@/services/parse';
 import { saveReminder } from '@/services/notify';
 import { shadow, useTheme } from '@/theme';
-import { Bot, Button, Chip, Handle, Row, T, successH, textStyle } from '@/ui';
+import { Glyph, Button, Chip, Handle, Row, T, successH, textStyle } from '@/ui';
 
 type Mode = 'auto' | 'focus' | 'reminder' | 'habit';
 
@@ -92,7 +92,7 @@ export default function QuickAdd() {
           </Row>
           {understood ? (
             <Row gap={8}>
-              <Bot pose="capture" size={40} float={false} />
+              <Glyph icon="inbox" size={40} />
               <T v="Body/S" c="text/secondary" style={{ flex: 1 }}>
                 {p.kind === 'reminder' ? 'Understood. Cold Start will nudge you then.' : p.kind === 'habit' ? 'Understood. It joins your habits, checked off once a day.' : p.start != null && p.date ? `Understood. ${slotHint(items, p.date, p.start)}` : 'Understood. It goes on your to-do list. Drag it onto the deck later to give it a time.'}
               </T>

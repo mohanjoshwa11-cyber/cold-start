@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme';
 
@@ -25,6 +25,7 @@ export function TaskRow({ title, meta, done, onToggle, onPress }: { title: strin
   const box = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   const glow = useAnimatedStyle(() => ({ opacity: lime.value }));
   return (
+    <Animated.View layout={LinearTransition.springify().damping(26).stiffness(220)} entering={FadeIn.duration(260)} exiting={FadeOut.duration(200)}>
     <Press onPress={onPress || onToggle} haptic={false} scaleTo={0.99} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Press onPress={() => { if (!done) successH(); onToggle(); }} haptic={false} hitSlop={10} style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View style={[{ width: 24, height: 24, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? c['accent/500'] : 'transparent', borderWidth: done ? 0 : 1.5, borderColor: c['line/strong'] }, box]}>
@@ -37,5 +38,6 @@ export function TaskRow({ title, meta, done, onToggle, onPress }: { title: strin
       </View>
       {meta ? <T v="Label/S" c="text/tertiary">{meta}</T> : null}
     </Press>
+    </Animated.View>
   );
 }

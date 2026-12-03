@@ -8,7 +8,7 @@ import { addDays } from '@/data/time';
 import type { Habit } from '@/data/types';
 import { weekDays } from '@/data/derive';
 import { useTheme } from '@/theme';
-import { Bot, Button, Chip, Col, Dots, Icon, IconBtn, NavBar, Panel, Press, Row, Screen, T, Ticks, WarmFill, successH, textStyle } from '@/ui';
+import { Glyph, Button, Chip, Col, Dots, Icon, IconBtn, NavBar, Panel, Press, Row, Screen, T, Ticks, WarmFill, successH, textStyle } from '@/ui';
 
 const ICONS = ['sprout', 'book-open', 'dumbbell', 'droplets', 'notebook-pen', 'moon-star', 'sun', 'coffee', 'music', 'target'];
 
@@ -78,11 +78,11 @@ export default function Habits() {
       <Panel tile="green" pad={20}>
         <Row gap={12}>
           <Col gap={6} style={{ flex: 1 }}>
-            <T v="Overline" c="text/on-tile-2">Sprout · habits</T>
+            <T v="Overline" c="text/on-tile-2">Habits · today</T>
             <Row gap={8} align="flex-end"><Dots value={String(done)} h={48} c="text/on-tile" /><T v="Title/M" c="text/on-tile-2">of {habits.length} today</T></Row>
             <T v="Body/S" c="text/on-tile-2">{possible ? `${Math.round((got / possible) * 100)}% this month` : 'Add your first habit'}</T>
           </Col>
-          <Bot pose="habit" size={80} tile />
+          <Glyph icon="repeat" size={80} tile />
         </Row>
         {habits.length ? <Ticks n={habits.length} done={done} h={20} tw={Math.max(8, Math.min(40, 280 / habits.length - 8))} tile /> : null}
       </Panel>

@@ -5,7 +5,7 @@ import * as Calendar from 'expo-calendar/legacy';
 import { useStore } from '@/data/store';
 import { importCalendarToday } from '@/services/calendar';
 import { useTheme } from '@/theme';
-import { Bot, Button, Col, ListRow, NavBar, Panel, Pill, Row, Screen, SecHead, T, Toggle } from '@/ui';
+import { Glyph, Button, Col, ListRow, NavBar, Panel, Pill, Row, Screen, SecHead, T, Toggle } from '@/ui';
 
 function Later() {
   const { c } = useTheme();
@@ -30,7 +30,7 @@ export default function Integrations() {
       <NavBar title="Integrations" />
       <Panel pad={14}>
         <Row gap={12}>
-          <Bot pose="connect" size={80} />
+          <Glyph icon="cloud" size={80} />
           <T v="Body/M" c="text/secondary" style={{ flex: 1 }}>Your deck pulls meetings in and pushes focus time out.</T>
         </Row>
       </Panel>
@@ -43,7 +43,7 @@ export default function Integrations() {
       <View>
         <SecHead title="Voice & shortcuts" />
         <ListRow icon="mic" title="Siri & Shortcuts" sub="“Start my next block”" right={<Later />} />
-        <ListRow icon="bot" title="Alexa" sub="“What’s next on my deck?”" right={<Later />} />
+        <ListRow icon="mic" title="Alexa" sub="“What’s next on my deck?”" right={<Later />} />
         <ListRow icon="smartphone" title="iOS Focus sync" sub="Focus mode on during blocks" right={<Later />} />
       </View>
       <View>

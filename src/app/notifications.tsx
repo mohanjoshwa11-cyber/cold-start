@@ -4,7 +4,7 @@ import { useStore } from '@/data/store';
 import type { Settings } from '@/data/types';
 import { ensurePermission } from '@/services/notify';
 import { useTheme } from '@/theme';
-import { Bot, Chip, Col, Divider, Icon, ListRow, NavBar, Panel, Press, Row, Screen, SecHead, T, Toggle } from '@/ui';
+import { Glyph, Chip, Col, Divider, Icon, ListRow, NavBar, Panel, Press, Row, Screen, SecHead, T, Toggle } from '@/ui';
 
 function Preview({ kind, on, onPress }: { kind: Settings['notifyStyle']; on: boolean; onPress: () => void }) {
   const { c } = useTheme();
@@ -36,7 +36,7 @@ export default function Notifications() {
       <NavBar title="Notifications" />
       <Panel pad={14}>
         <Row gap={12}>
-          <Bot pose="love" size={80} />
+          <Glyph icon="bell-ring" size={80} />
           <Col gap={2} style={{ flex: 1 }}>
             <T v="Title/M">Gentle by default</T>
             <T v="Body/S" c="text/tertiary">Nudges stay quiet while a block is running.</T>

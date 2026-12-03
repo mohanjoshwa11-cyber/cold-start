@@ -4,7 +4,7 @@ import { Alert, View } from 'react-native';
 import { useProgress } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { shadow, useTheme } from '@/theme';
-import { Badge, Bot, Button, Col, Divider, Icon, IconBtn, ListRow, NavBar, Panel, Press, Row, Screen, SecHead, T, Ticks, successH } from '@/ui';
+import { Badge, Glyph, Button, Col, Divider, Icon, IconBtn, ListRow, NavBar, Panel, Press, Row, Screen, SecHead, T, Ticks, successH } from '@/ui';
 
 export const SHOP = [
   { key: 'pack-nature', title: 'Ocean, wind & café', sub: 'Sound pack', icon: 'audio-lines', cost: 300 },
@@ -27,7 +27,7 @@ export default function Rewards() {
       <NavBar title="Rewards" right={<IconBtn icon="flame" onPress={() => router.push('/streak')} />} />
       <Panel gap={14}>
         <Row gap={12}>
-          <Bot pose="reward" size={80} />
+          <Glyph icon="trophy" size={80} />
           <Col gap={4} style={{ flex: 1 }}>
             <T v="Overline" c="text/tertiary">Sparks</T>
             <Row gap={8}><Icon name="sparkle" size={22} c="tile/orange/core" /><T v="Numeric/L">{sparks.toLocaleString()}</T></Row>

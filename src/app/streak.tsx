@@ -4,7 +4,7 @@ import { Share, View } from 'react-native';
 import { Confetti } from '@/components/Confetti';
 import { Orbit } from '@/components/Orbit';
 import { useProgress, useToday } from '@/data/hooks';
-import { drain } from '@/components/Liquid';
+import { bloom } from '@/components/Motion';
 import { useStore } from '@/data/store';
 import { weekDays } from '@/data/derive';
 import { shadow, useTheme } from '@/theme';
@@ -22,7 +22,7 @@ export default function Streak() {
   const prev = [...NEXT].reverse().find(n => n <= streak) || 0;
   const week = weekDays(today);
   const claim = () => {
-    if (unclaimed) { successH(); useStore.getState().set({ claimed: [...claimed, unclaimed.key] }); drain({ label: 'Unlocked', sub: `${unclaimed.label} badge`, onCovered: () => router.replace({ pathname: '/reward/[key]', params: { key: unclaimed.key } }) }); }
+    if (unclaimed) { successH(); useStore.getState().set({ claimed: [...claimed, unclaimed.key] }); bloom({ label: 'Unlocked', sub: `${unclaimed.label} badge`, onCovered: () => router.replace({ pathname: '/reward/[key]', params: { key: unclaimed.key } }) }); }
     else router.back();
   };
   return (

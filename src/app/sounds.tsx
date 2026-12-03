@@ -8,7 +8,7 @@ import { useNow } from '@/data/hooks';
 import { elapsedMs, useStore } from '@/data/store';
 import { hm, nowMinutes } from '@/data/time';
 import * as Sound from '@/services/sound';
-import { Bot, Col, Icon, IconBtn, ListRow, NavBar, Panel, Pill, Row, Screen, SecHead, T, selectH } from '@/ui';
+import { Glyph, Col, Icon, IconBtn, ListRow, NavBar, Panel, Pill, Row, Screen, SecHead, T, selectH } from '@/ui';
 
 const WAVE = [0.3, 0.5, 0.8, 0.6, 0.9, 0.7, 0.4, 0.6, 1, 0.8, 0.5, 0.7, 0.9, 0.6, 0.4, 0.5, 0.8, 0.6, 0.3, 0.5, 0.7, 0.9, 0.6, 0.4];
 const LOCKED = ['ocean', 'wind', 'cafe'];
@@ -62,7 +62,7 @@ export default function Sounds() {
       <NavBar title="Sounds" />
       <Panel tile="blue" pad={20} gap={16}>
         <Row gap={12}>
-          <Bot pose="sound" size={80} tile />
+          <Glyph icon="music" size={80} tile />
           <Row between align="center" style={{ flex: 1, height: 56 }}>{WAVE.map((v, i) => <Band key={i} v={v} i={i} on={playing} />)}</Row>
         </Row>
         <Col gap={4}>

@@ -166,7 +166,7 @@ export const useStore = create<State>()(
         })),
 
       addProject: p => {
-        const pr: Project = { id: uid(), bot: { shape: 'sprout', color: 'green', trait: 'leaf' }, status: 'active', createdAt: nowIso(), ...p };
+        const pr: Project = { id: uid(), color: 'orange', status: 'active', createdAt: nowIso(), ...p };
         set(s => ({ projects: [...s.projects, pr] }));
         return pr;
       },
@@ -186,7 +186,8 @@ export const useStore = create<State>()(
       partialize: s => ({ items: s.items, sessions: s.sessions, habits: s.habits, projects: s.projects, reminders: s.reminders, settings: s.settings, focus: s.focus }),
       merge: (persisted, current) => {
         const p = (persisted || {}) as Partial<State>;
-        return { ...current, ...p, settings: { ...DEFAULT_SETTINGS, ...(p.settings || {}), notify: { ...DEFAULT_SETTINGS.notify, ...(p.settings?.notify || {}) } } };
+        const projects = (p.projects || []).map(x => ({ ...x, color: x.color ?? (x as unknown as { bot?: { color: Project['color'] } }).bot?.color ?? 'orange' }));
+        return { ...current, ...p, projects, settings: { ...DEFAULT_SETTINGS, ...(p.settings || {}), notify: { ...DEFAULT_SETTINGS.notify, ...(p.settings?.notify || {}) } } };
       },
     },
   ),

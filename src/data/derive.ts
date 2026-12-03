@@ -1,22 +1,23 @@
 import type { TileFam } from '@/theme/tokens';
 
 import { addDays, dayKey, dur, fromKey, hm, nowMinutes, weekStart } from './time';
-import type { BotShape, Habit, Item, Kind, Project, Session } from './types';
+import type { Habit, Item, Kind, Project, Session } from './types';
 
 export const KIND: Record<Kind, string> = { focus: 'Focus', task: 'Task', meeting: 'Meeting', habit: 'Habit', reminder: 'Reminder', break: 'Break' };
 
 const TILE_OF: Record<string, TileFam> = { green: 'green', blue: 'blue', pink: 'pink', orange: 'orange', amber: 'orange', coral: 'pink', slate: 'blue', theme: 'orange' };
 export const famOfColor = (c?: string): TileFam => TILE_OF[c || 'theme'] || 'orange';
-export const projectFam = (p?: Project): TileFam => famOfColor(p?.bot.color);
+/** Older saved projects kept their colour under bot.color. */
+export const projectColor = (p?: Project) => p?.color ?? (p as unknown as { bot?: { color: Project['color'] } } | undefined)?.bot?.color;
+export const projectFam = (p?: Project): TileFam => famOfColor(projectColor(p));
 
-const KIND_POSE: Record<Kind, string> = { focus: 'focus', task: 'mail', meeting: 'meeting', habit: 'habit', reminder: 'remind', break: 'rest' };
+export const KIND_ICON: Record<Kind, string> = { focus: 'timer', task: 'check', meeting: 'calendar', habit: 'repeat', reminder: 'bell', break: 'coffee' };
 const KIND_FAM: Record<Kind, TileFam> = { focus: 'orange', task: 'blue', meeting: 'pink', habit: 'green', reminder: 'orange', break: 'blue' };
 
-/** How an item looks: its project's bot (shape + colour), or a pose and tile for its kind. */
-export function lookOf(it: Item, projects: Project[]): { fam: TileFam; pose?: string; shape?: BotShape; color?: string; trait?: string } {
+/** How an item looks: its project's colour, or the tile and icon for its kind. */
+export function lookOf(it: Item, projects: Project[]): { fam: TileFam; icon: string } {
   const p = it.projectId ? projects.find(x => x.id === it.projectId) : undefined;
-  if (p) return { fam: projectFam(p), shape: p.bot.shape, color: p.bot.color, trait: p.bot.trait };
-  return { fam: KIND_FAM[it.kind], pose: KIND_POSE[it.kind] };
+  return { fam: p ? projectFam(p) : KIND_FAM[it.kind], icon: KIND_ICON[it.kind] };
 }
 
 export const end = (it: Item) => (it.start ?? 0) + it.duration;

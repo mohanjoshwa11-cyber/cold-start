@@ -9,7 +9,7 @@ import { useProgress, useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { hm, relDay } from '@/data/time';
 import { shadow, softShadow, type TileFam, useTheme } from '@/theme';
-import { Bot, Divider, Handle, Icon, IconBtn, Press, Row, SecHead, T, TaskRow } from '@/ui';
+import { Glyph, Divider, Handle, Icon, IconBtn, Press, Row, SecHead, T, TaskRow } from '@/ui';
 import { soundOf } from '@/services/sound';
 
 export default function Menu() {
@@ -56,7 +56,7 @@ export default function Menu() {
       <Animated.View style={[{ backgroundColor: c['bg/elevated'], borderBottomLeftRadius: 36, borderBottomRightRadius: 36, paddingTop: ins.top + 8, paddingHorizontal: 20, paddingBottom: 16, gap: 16, borderWidth: 1, borderColor: c['line/subtle'] }, shadow(dark, dark ? 0.6 : 0.14, 24, 60), sheet]}>
         <Row between>
           <Row gap={10}>
-            <Bot pose="hello" size={40} float={false} />
+            <Glyph icon="sun" size={40} />
             <T v="Heading/H2">Menu</T>
           </Row>
           <IconBtn icon="x" onPress={() => close()} />

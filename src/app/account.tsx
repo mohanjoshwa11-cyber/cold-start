@@ -6,7 +6,7 @@ import { syncConfigured } from '@/config';
 import { useNow } from '@/data/hooks';
 import { newShortcutsKey, QUICK_ADD_URL, signIn, signOut, signUp, syncNow, useSync } from '@/services/sync';
 import { useTheme } from '@/theme';
-import { Bot, Button, Col, Divider, ListRow, NavBar, Panel, Row, Screen, T, textStyle } from '@/ui';
+import { Glyph, Button, Col, Divider, ListRow, NavBar, Panel, Row, Screen, T, textStyle } from '@/ui';
 
 function ago(t: number | undefined, now: number) {
   if (!t) return 'Not yet';
@@ -50,7 +50,7 @@ export default function Account() {
       <NavBar title="Sync" />
       <Panel tile="blue" pad={16}>
         <Row gap={12}>
-          <Bot pose="connect" size={80} tile />
+          <Glyph icon="cloud" size={80} tile />
           <Col gap={2} style={{ flex: 1 }}>
             <T v="Title/M" c="text/on-tile">{userId ? 'Synced and backed up' : 'Keep it everywhere'}</T>
             <T v="Body/S" c="text/on-tile-2">{userId ? 'Changes save to your account within seconds.' : 'Sign in to back up your deck and use it on more than one phone.'}</T>

@@ -9,7 +9,7 @@ import { useProgress, useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { addDays, dayKey, dur, durShort, fromKey, hm, longDay, MONTHS, WEEKDAYS } from '@/data/time';
 import { type Token, useTheme } from '@/theme';
-import { Bar, Bot, Col, Divider, Dots, Icon, IconBtn, ListRow, NavBar, Panel, Pill, Row, Screen, Segmented, Stat, T } from '@/ui';
+import { Bar, Glyph, Col, Divider, Dots, Icon, IconBtn, ListRow, NavBar, Panel, Pill, Row, Screen, Segmented, Stat, T } from '@/ui';
 
 const W = 322; // chart width inside a panel on a 402-pt phone; charts scale with viewBox
 
@@ -74,7 +74,7 @@ function DayReport({ day }: { day: string }) {
       </Panel>
       <Panel pad={16}>
         <Row gap={12}>
-          <Bot pose="stats" size={80} />
+          <Glyph icon="chart" size={80} />
           <Col gap={4} style={{ flex: 1 }}>
             <T v="Overline" c="text/tertiary">Written for you</T>
             <T v="Body/M">{st.story}</T>
@@ -143,7 +143,7 @@ function WeekReport({ day }: { day: string }) {
           <T v="Label/M" c="text/secondary">Top projects</T>
           {top.slice(0, 4).map(({ p, min }) => (
             <Row key={p.id} gap={12}>
-              <Bot shape={p.bot.shape} color={p.bot.color} trait={p.bot.trait} size={40} float={false} />
+              <Glyph icon="folder" size={40} />
               <Col gap={8} style={{ flex: 1 }}>
                 <Row between><T v="Label/M">{p.name}</T><T v="Numeric/S" c="text/secondary">{durShort(min)}</T></Row>
                 <Bar frac={min / top[0].min} fam={projectFam(p)} />
@@ -241,7 +241,7 @@ function MonthReport({ day }: { day: string }) {
       </Panel>
       <Panel>
         <Row gap={12} align="flex-start">
-          <Bot pose="stats" size={80} />
+          <Glyph icon="chart" size={80} />
           <Col gap={6} style={{ flex: 1 }}>
             <T v="Overline" c="text/tertiary">Written for you</T>
             <T v="Body/M">{active ? `${MONTHS[d.getMonth()]} had ${active} active day${active > 1 ? 's' : ''} and ${dur(total)} of focus. You started before 9:30 on ${earlyDays} day${earlyDays === 1 ? '' : 's'}${prev ? `, ${total >= prev ? 'up' : 'down'} from ${dur(prev)} last month` : ''}.` : 'No focus logged this month yet. One block today starts the story.'}</T>

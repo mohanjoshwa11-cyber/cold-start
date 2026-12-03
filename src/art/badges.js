@@ -27,7 +27,7 @@ const SHAPE = {
 export const BADGES = {
   'streak7': { shape: 'hex', foil: 'peach', relief: 'flame', label: '7 days' },
   'streak30': { shape: 'shield', foil: 'lilac', relief: 'flame', label: '30 days' },
-  'streak100': { shape: 'rosette', foil: 'aurora', relief: 'boot', ribbon: true, label: '100 days' },
+  'streak100': { shape: 'rosette', foil: 'aurora', relief: 'flame', ribbon: true, label: '100 days' },
   'early': { shape: 'circle', foil: 'gold', relief: 'sun', label: 'Early bird' },
   'deep': { shape: 'drop', foil: 'cold', relief: 'wave', label: 'Deep diver' },
   'focus50': { shape: 'gem', foil: 'lilac', relief: 'bolt', label: 'Flow state' },
@@ -65,7 +65,6 @@ export function badgeSvg(key, size = 120, o = {}) {
 }
 const RELIEF = {
   flame: (k, F) => `<path d="M60 20 C 66 28, 72 33, 71 42 C 70 48, 66 51, 60 51 C 54 51, 50 48, 49 43 C 48 38, 51 34, 54 31 C 54 35, 56 38, 58 38 C 57 31, 58 25, 60 20 Z" fill="#FFFFFF" fill-opacity="0.9"/>`,
-  boot: (k) => `<g transform="translate(0 -6)"><path d="M60 40 L60 33" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="31" r="3.5" fill="#FFFFFF" fill-opacity="0.95"/><path fill-rule="evenodd" d="M60 40 C78 40 84 46 84 58 C84 70 77 76 60 76 C43 76 36 70 36 58 C36 46 42 40 60 40 Z M51 52 a3 3 0 0 1 6 0 v8 a3 3 0 0 1 -6 0 Z M63 52 a3 3 0 0 1 6 0 v8 a3 3 0 0 1 -6 0 Z" fill="#FFFFFF" fill-opacity="0.95"/></g>`,
   sun: (k) => `<circle cx="60" cy="64" r="14" fill="#FFFFFF" fill-opacity="0.9"/>${Array.from({ length: 8 }, (_, i) => { const a = (-180 + i * 25.7) * Math.PI / 180; return `<path d="M${(60 + 20 * Math.cos(a)).toFixed(1)} ${(64 + 20 * Math.sin(a)).toFixed(1)} L ${(60 + 28 * Math.cos(a)).toFixed(1)} ${(64 + 28 * Math.sin(a)).toFixed(1)}" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="3.5" stroke-linecap="round"/>`; }).join('')}<rect x="30" y="66" width="60" height="22" fill="url(#${k}inner)"/><path d="M32 66 H 88" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3" stroke-linecap="round"/>`,
   wave: (k) => `<path d="M34 66 C 42 58, 50 58, 58 66 S 74 74, 86 64" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M38 80 C 46 72, 54 72, 62 80 S 76 86, 84 78" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" fill="none"/>`,
   bolt: (k) => `<path d="M64 30 L 44 64 H 58 L 54 90 L 76 54 H 62 Z" fill="#FFFFFF" fill-opacity="0.9" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="2" stroke-linejoin="round"/>`,

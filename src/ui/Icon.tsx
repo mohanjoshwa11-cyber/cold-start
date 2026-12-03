@@ -12,7 +12,7 @@ const MAP: Record<string, L.LucideIcon> = {
   'moon-star': L.MoonStar, 'arrow-up-right': L.ArrowUpRight, phone: L.Phone, zap: L.Zap, 'bell-ring': L.BellRing,
   'audio-lines': L.AudioLines, 'cloud-rain': L.CloudRain, waves: L.Waves, wind: L.Wind, 'rotate-ccw': L.RotateCcw,
   'skip-forward': L.SkipForward, 'volume-2': L.Volume2, target: L.Target, link: L.Link, 'log-out': L.LogOut, mic: L.Mic,
-  smartphone: L.Smartphone, 'message-circle': L.MessageCircle, bot: L.Bot, 'app-window': L.AppWindow, vibrate: L.Vibrate,
+  smartphone: L.Smartphone, 'message-circle': L.MessageCircle, 'app-window': L.AppWindow, vibrate: L.Vibrate,
   sparkles: L.Sparkles, timer: L.Timer, 'shield-check': L.ShieldCheck, 'circle-play': L.CirclePlay, download: L.Download,
   'trash-2': L.Trash2, trophy: L.Trophy, sunrise: L.Sunrise, sparkle: L.Sparkle, palette: L.Palette, star: L.Star,
   'trending-up': L.TrendingUp, 'trending-down': L.TrendingDown, lock: L.Lock, mail: L.Mail, search: L.Search, upload: L.Upload, pencil: L.Pencil, clock: L.Clock,

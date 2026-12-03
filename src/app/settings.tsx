@@ -9,7 +9,7 @@ import { dur } from '@/data/time';
 import type { Appearance } from '@/data/types';
 import { loadSample } from '@/services/sample';
 import { useSync } from '@/services/sync';
-import { Bot, Col, Divider, ListRow, NavBar, Panel, Row, Screen, Segmented, T, Toggle } from '@/ui';
+import { Glyph, Col, Divider, ListRow, NavBar, Panel, Row, Screen, Segmented, T, Toggle } from '@/ui';
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -56,7 +56,7 @@ export default function Settings() {
       <NavBar title="Settings" />
       <Panel tile="orange" pad={16}>
         <Row gap={12}>
-          <Bot pose="settings" size={80} tile />
+          <Glyph icon="settings" size={80} tile />
           <Col gap={2} style={{ flex: 1 }}>
             <T v="Title/M" c="text/on-tile">Make it yours</T>
             <T v="Body/S" c="text/on-tile-2">Theme, sounds and how Cold Start nudges you</T>
@@ -88,7 +88,7 @@ export default function Settings() {
         <ListRow key="d" icon="trash-2" title="Erase all data" chev h={52} onPress={erase} />
       </Group>
       <View style={{ paddingBottom: 8 }}>
-        <T v="Body/S" c="text/tertiary" align="center">Cold Start 1.0 · icons: Lucide · bots: Boot and the project crew</T>
+        <T v="Body/S" c="text/tertiary" align="center">Cold Start 1.0 · icons: Lucide</T>
       </View>
       <ChoiceSheet open={sheet === 'block'} title="Default block" value={s.defaultBlock} onClose={() => setSheet(null)} options={[25, 30, 45, 50, 60, 90].map(v => ({ label: dur(v), value: v }))} onPick={defaultBlock => set({ defaultBlock })} />
       <ChoiceSheet open={sheet === 'break'} title="Break length" value={s.breakLength} onClose={() => setSheet(null)} options={[5, 10, 15, 20].map(v => ({ label: dur(v), value: v }))} onPick={breakLength => set({ breakLength })} />

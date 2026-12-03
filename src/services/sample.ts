@@ -8,9 +8,9 @@ export function loadSample() {
   const today = dayKey();
   const iso = (day: string, min: number) => { const d = new Date(`${day}T00:00:00`); d.setMinutes(min); return d.toISOString(); };
   const projects: Project[] = [
-    { id: uid(), name: 'Thesis', bot: { shape: 'sprout', color: 'green', trait: 'leaf' }, status: 'active', due: addDays(today, 43), createdAt: iso(addDays(today, -40), 600) },
-    { id: uid(), name: 'Arealab website', bot: { shape: 'dash', color: 'blue', trait: 'feet' }, status: 'active', due: addDays(today, 5), createdAt: iso(addDays(today, -30), 600) },
-    { id: uid(), name: 'Portfolio refresh', bot: { shape: 'bloom', color: 'pink', trait: 'petal' }, status: 'active', createdAt: iso(addDays(today, -20), 600) },
+    { id: uid(), name: 'Thesis', color: 'green', status: 'active', due: addDays(today, 43), createdAt: iso(addDays(today, -40), 600) },
+    { id: uid(), name: 'Arealab website', color: 'blue', status: 'active', due: addDays(today, 5), createdAt: iso(addDays(today, -30), 600) },
+    { id: uid(), name: 'Portfolio refresh', color: 'pink', status: 'active', createdAt: iso(addDays(today, -20), 600) },
   ];
   const [thesis, arealab, portfolio] = projects.map(p => p.id);
   const n = Math.max(8 * 60, Math.floor(nowMinutes() / 10) * 10 - 20);

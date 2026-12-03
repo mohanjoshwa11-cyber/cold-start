@@ -1,19 +1,19 @@
 import { Redirect, router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { type HostInstance, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeOut, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { DeckCard } from '@/components/DeckCard';
-import { launch } from '@/components/Liquid';
+import { launch, zoomFrom } from '@/components/Motion';
 import { Splash } from '@/components/Splash';
 import { TodayStrip } from '@/components/TodayStrip';
-import { KIND, liveOf } from '@/data/derive';
+import { KIND, liveOf, lookOf } from '@/data/derive';
 import { useDeck, useProgress, useToday } from '@/data/hooks';
 import { useStore } from '@/data/store';
 import { dur, hm, longDay } from '@/data/time';
 import { softShadow, useTheme } from '@/theme';
-import { Bot, Button, Chip, Col, Icon, IconBtn, Press, Row, Screen, Spacer, T, tapH } from '@/ui';
+import { Glyph, Button, Chip, Col, Icon, IconBtn, Press, Row, Screen, Spacer, T, tapH } from '@/ui';
 
 function HomeTop({ left }: { left: number }) {
   const { c, dark } = useTheme();
@@ -64,7 +64,7 @@ function Empty() {
     <>
       <Spacer />
       <View style={{ height: 240, alignItems: 'center', justifyContent: 'center' }}>
-        <Bot pose="search" size={200} />
+        <Glyph icon="layers" size={120} />
       </View>
       <Col gap={10} center>
         <T v="Heading/H2" align="center">Your deck is empty</T>
@@ -91,6 +91,7 @@ export default function Home() {
   const { now } = useToday();
   const { c } = useTheme();
   const { width } = useWindowDimensions();
+  const cardRef = useRef<HostInstance>(null);
   const [offset, setOffset] = useState(0); // 0 = the live card; swipe to look ahead
   const [intro, setIntro] = useState(() => { const first = !launch.introDone; launch.introDone = true; return first && !useStore.getState().settings.reduceMotion; });
   const [toast, setToast] = useState<string | null>(null);
@@ -150,8 +151,9 @@ export default function Home() {
   const state = offset === 0 && live ? live.state : 'next';
   const startFocus = () => {
     if (!shown) return;
-    useStore.getState().startFocus({ itemId: shown.id });
-    router.push('/focus');
+    const go = () => { useStore.getState().startFocus({ itemId: shown.id }); router.push('/focus'); };
+    if (!cardRef.current) return go();
+    cardRef.current.measureInWindow((x, y, w, h) => zoomFrom({ x, y, w, h }, lookOf(shown, projects).fam, go));
   };
   const later = upcoming.slice(offset, offset + 3);
 
@@ -160,7 +162,7 @@ export default function Home() {
     <Screen scroll gap={18} bottom={<AddBar />}>
       {toast ? (
         <Animated.View entering={FadeIn} exiting={FadeOut} style={{ height: 52, borderRadius: 999, paddingLeft: 6, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c['surface/raised'], borderWidth: 1, borderColor: c['line/subtle'] }}>
-          <Bot pose="done" size={40} float={false} />
+          <Glyph icon="check" size={40} />
           <T v="Label/M" style={{ flex: 1 }} numberOfLines={1}>{toast}</T>
           <Press onPress={() => { const id = items[items.length - 1]?.id; if (id) useStore.getState().removeItem(id); setToast(null); }} style={{ height: 32, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center', backgroundColor: c['accent/soft'] }}>
             <T v="Label/S">Undo</T>
@@ -174,7 +176,7 @@ export default function Home() {
           {upcoming.length - offset > 0 ? <View style={{ width: '90%', height: 20, borderRadius: 22, backgroundColor: c['card/peek'], opacity: 0.9, marginBottom: -10 }} /> : null}
           <GestureDetector gesture={pan}>
             <Animated.View style={[{ alignSelf: 'stretch' }, cardSt]}>
-              <Pressable onPress={() => router.push({ pathname: '/item/[id]', params: { id: shown.id } })}>
+              <Pressable ref={cardRef} onPress={() => router.push({ pathname: '/item/[id]', params: { id: shown.id } })}>
                 <DeckCard item={shown} state={state} projects={projects} now={now} />
               </Pressable>
             </Animated.View>
@@ -182,7 +184,7 @@ export default function Home() {
         </View>
       ) : (
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: 24 }}>
-          <Bot pose="party" size={120} />
+          <Glyph icon="check" size={120} />
           <T v="Heading/H3">Deck clear for today</T>
           <T v="Body/M" c="text/secondary">Every block is done. Warm finish.</T>
         </View>
